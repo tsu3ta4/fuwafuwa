@@ -232,6 +232,37 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 .qch button:disabled{cursor:default}
 .qres{border-radius:16px;background:var(--bg);padding:10px 14px;margin:10px 0 0}
 .qres b{font-size:18px}.qres p{margin:4px 0 0}
+/* スマホ: 証券アプリふうに 1画面 1つの しごと + 下の タブ(パソコンでは 出さない) */
+.tabbar,.actbar,.ohead{display:none}
+@media(max-width:720px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  [data-pg].off{display:none!important}
+  header{padding:10px 16px 12px;gap:8px;border-radius:0 0 24px 24px}
+  header h1{font-size:24px}header h1 svg{width:38px}
+  .total{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .total>div:first-child{grid-column:1/-1;padding:10px 16px}.total>div:first-child b{font-size:30px}
+  .total div,.total button.kira{padding:6px 12px}.total b,.total button.kira b{font-size:18px}
+  .wrap{padding:12px 10px 16px}
+  .grid{gap:12px}
+  .card{border-radius:20px;padding:12px}
+  .mk ul{display:grid;overflow:visible;padding:0;gap:0}.mk li{border-bottom:1px solid var(--line)}.mk li:last-child{border-bottom:0}
+  .mk li button{grid-template-columns:40px minmax(0,1fr) 72px;border-radius:12px;min-height:64px}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(120,60,100,.08);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;padding:4px 0;background:transparent;border-radius:14px;font-size:11px;color:var(--sub)}
+  .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+  .tabbar button[aria-current=page]{color:var(--ink);background:var(--bg)}.tabbar button[aria-current=page] svg{stroke:var(--up)}
+  .actbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:6;padding:8px 12px;background:linear-gradient(transparent,var(--bg) 30%)}
+  .actbar button{flex:1;min-height:52px;font-size:18px;color:#fff}.actbar .sell{background:var(--dn)}.actbar .buy{background:var(--up)}
+  body[data-pg=chart]{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
+  .pet{bottom:calc(66px + env(safe-area-inset-bottom))}.pet.sage{bottom:calc(72px + env(safe-area-inset-bottom))}.pet.crab{bottom:calc(66px + env(safe-area-inset-bottom))}
+  body[data-pg=chart] .pet:not(.rd){bottom:calc(132px + env(safe-area-inset-bottom))}
+  .pb{bottom:calc(146px + env(safe-area-inset-bottom))}.pb.sb{bottom:calc(166px + env(safe-area-inset-bottom))}
+  body[data-pg=chart] .pb:not(.rbub){bottom:calc(212px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,240px)}
+  .pb.rbub{bottom:auto}
+  .ohead{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:8px 12px;background:var(--bg);border-radius:16px;text-align:left;font-weight:500;min-height:60px}
+  .ohead small{display:block;color:var(--sub);font-size:12px}.ohead .r{text-align:right}.ohead .r b{font-size:17px}.ohead .r small.up{color:var(--up)}.ohead .r small.dn{color:var(--dn)}
+}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}.pet *,.cap,.pet.crab{animation:none!important}.spk{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -239,7 +270,7 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 <body>
 <header>
   <h1><span id="logo"></span>ふわふわ取引所</h1>
-  <div class="total">
+  <div class="total" data-pg="home">
     <div><small>ぜんぶの たから</small><b id="tAll">-</b></div>
     <div><small>手もちの ポヨ</small><b id="tCash">-</b></div>
     <div><small>はじめから</small><b id="tPl">-</b></div>
@@ -249,10 +280,10 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 </header>
 
 <div class="wrap">
-  <p class="note" id="note">れんしゅう用の お金「ポヨ」で 売り買いする あそびです。本物の お金は うごきません。</p>
+  <p class="note" id="note" data-pg="home">れんしゅう用の お金「ポヨ」で 売り買いする あそびです。本物の お金は うごきません。</p>
 
   <div class="grid">
-    <aside class="card mk">
+    <aside class="card mk" data-pg="market">
       <h2>銘柄(めいがら)</h2>
       <div class="seg tabs" id="tabs" role="group" aria-label="しゅるい" hidden>
         <button id="tbC" aria-pressed="true">仮想通貨</button>
@@ -264,7 +295,7 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
       <ul id="mk"></ul>
     </aside>
 
-    <main class="card">
+    <main class="card" data-pg="chart">
       <div class="top">
         <span id="selIc"></span>
         <div><div class="nm" id="selNm" style="font-weight:900;font-size:20px"></div><span class="sym" id="selSym"></span></div>
@@ -285,7 +316,8 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
       </div>
     </main>
 
-    <aside class="card">
+    <aside class="card" data-pg="order" id="orderBox">
+      <button type="button" class="ohead" id="oHead" aria-label="チャートを 見る"></button>
       <div class="seg acct" role="group" aria-label="とりひきの しゅるい">
         <button id="aCash" aria-pressed="true" style="flex:1" title="げんぶつ取引">ふつう</button>
         <button id="aMrg" aria-pressed="false" style="flex:1">しんよう 3ばい</button>
@@ -320,12 +352,12 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
     </aside>
   </div>
 
-  <section class="card">
+  <section class="card" data-pg="home">
     <h2>もっている もの</h2>
     <div id="hold"></div>
   </section>
 
-  <section class="card" id="posBox" hidden>
+  <section class="card" id="posBox" data-pg="acct" hidden>
     <h2>しんよう口座</h2>
     <div class="macct" id="macct"></div>
     <div class="mmove">
@@ -339,12 +371,12 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
     <div id="pos"></div>
   </section>
 
-  <div class="duo">
+  <div class="duo" data-pg="acct">
     <section class="card" style="margin-top:0"><h2>まっている 注文</h2><div id="ords"></div></section>
     <section class="card" style="margin-top:0"><h2>じぶんの とりひき きろく</h2><div id="log"></div></section>
   </div>
 
-  <div class="foot">
+  <div class="foot" data-pg="acct">
     <span id="footT">きろくは この ブラウザに のこります。</span>
     <button id="reset">さいしょから やりなおす</button>
   </div>
@@ -359,6 +391,15 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 <button id="crab" class="pet crab" hidden aria-label="オレンジの カニさん(おすと キラキラが もらえます)"></button>
 <div id="crabB" class="pb cbub" hidden aria-live="polite"></div>
 <div id="wdlg"><div class="card wcard" role="dialog" aria-modal="true" aria-labelledby="wT"><div id="wBody"></div></div></div>
+<!-- スマホ: 下の タブと、チャートの 画面の 売る・買う ボタン -->
+<div class="actbar" id="actbar" data-pg="chart"><button id="qSell" class="sell">売る</button><button id="qBuy" class="buy">買う</button></div>
+<nav class="tabbar" id="tabbar" aria-label="画面の きりかえ">
+  <button data-go="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg>ホーム</button>
+  <button data-go="market"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h14"/></svg>マーケット</button>
+  <button data-go="chart"><svg viewBox="0 0 24 24"><path d="M7 3v18M17 3v18"/><rect x="5" y="7" width="4" height="8" rx="1"/><rect x="15" y="10" width="4" height="6" rx="1"/></svg>チャート</button>
+  <button data-go="order"><svg viewBox="0 0 24 24"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg>注文</button>
+  <button data-go="acct"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>口座</button>
+</nav>
 <div id="toast" role="status"></div>
 <div id="dlg"><div class="card"><p id="dlgT" style="margin:0;font-weight:700">さいしょから やりなおしますか?</p><p class="hint">ポヨが 10万に もどり、もちものと きろくが きえます。わんこと キラキラは のこります。</p><div class="row"><button id="dNo">やめる</button><button id="dYes" style="background:var(--up);color:#fff">やりなおす</button></div></div></div>
 
@@ -775,6 +816,8 @@ function render(){
   $('selSym').textContent = a.sym + ' / ポヨ' + (isStock(id) ? ` ・ ${fusd(D.usd[id])}${off ? ' ・ お休み中' : ''}` : '') + (a.note ? ` ・ ${a.note}` : '')
     + (a.y ? ` ・ 利息 年${(a.y * BOND_X * 100).toFixed(1)}%(目安 ${(a.y * 100).toFixed(1)}% の ${BOND_X}ばい)を 毎日 わりで` : '');
   $('selPr').textContent = fp(p) + ' ポヨ'; $('selCh').className = cls(c); $('selCh').textContent = `${arrow(c)} ${sg(c)}(${isStock(id) ? 'きのうの 終わりから' : '24時間'})`;
+  // スマホの 注文画面の 上: どの 銘柄か
+  setHTML($('oHead'), `${icon(id)}<div><b>${a.name}</b><small>${a.sym}</small></div><div class="r"><b>${fp(p)} ポヨ</b><small class="${cls(c)}">${arrow(c)} ${sg(c)}</small></div>`);
   // 板(ふんいき用)
   if (!book.length) slowStuff();
   const mq = Math.max(...book.map(x=>x.q));
@@ -821,7 +864,7 @@ function render(){
   }
   // しんよう口座と たてぎょく
   const ps = S.pos.filter(o => AM[o.id] && D.pts[o.id]);
-  $('posBox').hidden = !ps.length && !mrg && !(S.mcash > 0);
+  $('posBox').hidden = !ps.length && !mrg && !(S.mcash > 0) && !(phone.matches && document.body.dataset.pg === 'acct');
   const N = mPos(), E = mEq(), R = mRate(), rc = R < M_WARN ? 'bad' : R < M_WARN + .05 ? 'warn' : '';
   const plAll = S.pos.reduce((s, o) => s + posNet(o), 0);
   setHTML($('macct'), `<div><small>口座の ポヨ</small><b>${fy(S.mcash)}</b></div>`
@@ -923,8 +966,23 @@ function draw(){
 // --- 操作 ---
 const setLp = () => { $('lp').value = +price(S.sel).toFixed(dec(price(S.sel))); };
 const pick = id => { S.sel = id; setLp(); book = []; trades = []; render(); };
+// スマホでは 下の タブで 画面を きりかえる(ホーム・マーケット・チャート・注文・口座)。パソコンでは ぜんぶ 出す
+const phone = matchMedia('(max-width:720px)');
+function setPg(p){
+  document.body.dataset.pg = p;
+  for (const el of document.querySelectorAll('[data-pg]')) el.classList.toggle('off', !el.dataset.pg.split(' ').includes(p));
+  for (const b of document.querySelectorAll('#tabbar [data-go]')) b.toggleAttribute('aria-current', false), b.dataset.go === p && b.setAttribute('aria-current', 'page');
+  if (phone.matches) scrollTo(0, 0);
+  render();
+}
 function bind(){
-  $('mk').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) pick(b.dataset.id); });
+  $('mk').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b){ pick(b.dataset.id); if (phone.matches) setPg('chart'); } });
+  // スマホの 画面きりかえ
+  $('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) setPg(b.dataset.go); });
+  $('qBuy').onclick = () => { S.side = 'buy'; render(); setPg('order'); };
+  $('oHead').onclick = () => setPg('chart');
+  $('qSell').onclick = () => { S.side = 'sell'; render(); setPg('order'); };
+  phone.addEventListener('change', () => { setPg(document.body.dataset.pg || 'market'); draw(); });
   $('tbC').onclick = () => { S.tab = 'crypto'; pick(shown()[0].id); };
   $('tbS').onclick = () => { S.tab = 'stock'; if (shown().length) pick(shown()[0].id); else S.tab = 'crypto'; };
   $('tbI').onclick = () => { S.tab = 'index'; if (shown().length) pick(shown()[0].id); else S.tab = 'crypto'; };
@@ -944,7 +1002,7 @@ function bind(){
   $('mLine').onclick = () => { S.mode='line'; render(); };
   $('aCash').onclick = () => { S.acct = 'cash'; save(); render(); };
   $('aMrg').onclick = () => { S.acct = 'margin'; save(); render(); };
-  $('toMacct').onclick = () => { $('posBox').hidden = false; $('posBox').scrollIntoView({block:'center', behavior:'smooth'}); setTimeout(() => $('mv').focus({preventScroll:true}), 300); };
+  $('toMacct').onclick = () => { $('posBox').hidden = false; if (phone.matches) setPg('acct'); $('posBox').scrollIntoView({block:'center', behavior:'smooth'}); setTimeout(() => $('mv').focus({preventScroll:true}), 300); };
   $('mvIn').onclick = () => { moveCash('in', +$('mv').value); };
   $('mvOut').onclick = () => { moveCash('out', +$('mv').value); };
   $('mvAll').onclick = () => { const m = mOut(); if (m < 0.01) return toast(S.pos.length ? 'いまは 引き出せる ポヨが ないよ(建てている ぶんの 保証金は のこす)' : 'しんよう口座は からっぽだよ'); moveCash('out', m); };
@@ -958,7 +1016,7 @@ function bind(){
     S.tf = {...(S.tf || {}), [tfKind(S.sel)]: b.dataset.tf}; save(); render(); });
   $('hold').addEventListener('click', e => { const b = e.target.closest('[data-sell]'); if (!b) return;
     const id = b.dataset.sell; S.tab = group(id); S.acct = 'cash'; S.side = 'sell'; S.type = 'mkt'; pick(id);
-    $('am').value = Math.floor(hq(id)*price(id)*100)/100; render(); $('go').scrollIntoView({block:'center', behavior:'smooth'}); });
+    $('am').value = Math.floor(hq(id)*price(id)*100)/100; render(); if (phone.matches) setPg('order'); $('go').scrollIntoView({block:'center', behavior:'smooth'}); });
   $('ords').addEventListener('click', e => { const b = e.target.closest('[data-cancel]'); if (!b) return;
     S.orders = S.orders.filter(o => o.n !== +b.dataset.cancel); save(); toast('注文を とりけしました'); render(); });
   $('reset').onclick = () => $('dlg').classList.add('show');
@@ -1748,7 +1806,7 @@ async function start(d){
   if (group(S.sel) !== S.tab) S.sel = shown()[0].id;
   if (!LIVE && !(S.idx >= 0)) S.idx = startIdx();
   checkOrders(); checkMargin(); payInterest();
-  setLp(); bind(); dogInit(); render(); sayT = 6;
+  setLp(); bind(); dogInit(); setPg(Object.keys(S.hold).length || S.pos.length ? 'home' : 'market'); sayT = 6;
   if (API && !LIVE) say('本物の いまの ねだんが とれなかったので、ふりかえり 再生で あそぼう。');
   else if (LIVE) say(D.stocks ? '本物の ねだんを よみこんだよ。米国株の タブも 見てみてね。' : '本物の いまの ねだんを よみこんだよ。');
   else say('本物の ねだんを ゆっくり 再生するよ。日付は チャートの 下に あるよ。');
