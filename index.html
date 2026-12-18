@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>もこもこ取引所</title>
+<meta name="claude:search" content="練習用のお金で、本物の仮想通貨(ビットコインなど)や米国株の値段を見ながら売り買いできる取引所ふうの画面です。本物の過去7日間の値動きをゆっくり再生することもできます。チャート、板、金額で入れる注文フォーム、持ち物と損益が並びます。パステルの丸い見た目で、株や仮想通貨の取引所をこわくなく体験できるシミュレーションゲームです。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff0f5,#2a1f33);--card:light-dark(#ffffff,#382a44);--ink:light-dark(#4a3550,#fbeaf3);--sub:light-dark(#8a7390,#c9b3d3);
+--line:light-dark(#f6d9e4,#4d3a5c);--band:light-dark(#ffc9dc,#4a2f55);
+--up:light-dark(#ff5f93,#ff8fb3);--dn:light-dark(#3aa6dd,#7cc8f2);--acc:light-dark(#ffd166,#ffd98a);--mint:light-dark(#c9f2e1,#2f5a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:500;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:var(--line);font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+header{background:var(--band);padding:14px max(4vw,16px) 18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;border-radius:0 0 32px 32px}
+header h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:900;display:flex;align-items:center;gap:10px}
+header h1 svg{width:clamp(44px,7vw,60px);height:auto}
+.total{margin-left:auto;display:flex;gap:10px 22px;flex-wrap:wrap}
+.total div{background:var(--card);border-radius:20px;padding:6px 16px}
+.total small{display:block;color:var(--sub);font-size:13px}
+.total b{font-size:22px}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(2vw,16px) 32px}
+.note{font-size:13px;color:var(--sub);margin:0 0 12px;text-align:center}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:16px}
+@media(max-width:1020px){.grid{grid-template-columns:minmax(0,1fr) 300px}.mk{grid-column:1/-1}}
+@media(max-width:720px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 4px 0 var(--line)}
+h2{font-size:17px;margin:0 0 8px}
+.mk ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+@media(max-width:1020px){.mk ul{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.mk li{flex:0 0 210px;scroll-snap-align:start}}
+.mk li button{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) 62px;align-items:center;gap:8px;text-align:left;background:transparent;border-radius:18px;padding:6px 8px;min-height:56px;font-weight:500}
+.mk li button[aria-pressed=true]{background:var(--bg);box-shadow:inset 0 0 0 2px var(--line)}
+.mk .nm{display:block;font-weight:700;font-size:14px;line-height:1.25}.mk .pr{display:block}
+.mk .ch svg{display:block;color:inherit}
+.mk .pr{font-size:13px;color:var(--sub)}
+.mk .ch{font-size:13px;font-weight:700;text-align:right}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.ic{width:40px;height:40px;display:block}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:6px}
+.top .ic{width:52px;height:52px}
+.top .big{font-size:clamp(28px,4vw,38px);font-weight:900;line-height:1.05}
+.top .sym{color:var(--sub);font-size:14px}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:999px;padding:4px;margin-left:auto}
+.seg button{background:transparent;min-height:36px;padding:0 12px;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 2px 0 var(--line)}
+#chart{width:100%;height:clamp(240px,38vw,360px);display:block}
+.bubble{display:flex;align-items:center;gap:10px;margin-top:8px;background:var(--bg);border-radius:18px;padding:6px 12px 6px 6px}
+.bubble svg{width:46px;height:46px;flex:none}
+.bubble p{margin:0;font-size:15px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:520px){.duo{grid-template-columns:minmax(0,1fr)}}
+#book>div{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:14px;padding:2px 8px;border-radius:10px;position:relative;margin:2px 0}
+#book>div span{position:relative}
+#book>div i{position:absolute;inset:0 0 0 auto;border-radius:10px;opacity:.22}
+.book .a i{background:var(--dn)}.book .b i{background:var(--up)}
+.book .mid{font-size:20px;font-weight:900;text-align:center;padding:4px;display:block}
+.book small,.trades small{color:var(--sub);font-size:13px}
+.trades ol{list-style:none;margin:0;padding:0;font-size:14px}
+.trades li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.side button{min-height:48px;font-size:17px;background:var(--bg)}
+.side button.on.buy{background:var(--up);color:#fff}
+.side button.on.sell{background:var(--dn);color:#fff}
+label{display:block;font-size:14px;color:var(--sub);margin:10px 0 4px}
+.qty{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.qty button{padding:0;font-size:22px}
+input[type=number]{width:100%;min-height:44px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:0 12px;font-size:18px;font-weight:700;text-align:center}
+.pct{display:flex;gap:6px;margin-top:6px}.pct button{flex:1;min-height:36px;padding:0;font-size:14px}
+.est{display:flex;justify-content:space-between;margin:12px 0 4px;font-size:15px}
+#go{width:100%;min-height:54px;font-size:18px;color:#fff;margin-top:6px}
+#go.buy{background:var(--up)}#go.sell{background:var(--dn)}
+#go:disabled{opacity:.45;cursor:default}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.src{font-size:13px;color:var(--sub);margin:4px 0 0;text-align:right}.src a{color:inherit}
+.src:empty{display:none}
+.tabs{margin:0 0 6px}.tabs button{flex:1}
+.mkS{font-size:13px;color:var(--sub);margin:0 0 8px}.mkS:empty{display:none}
+.mkS b{color:var(--ink)}
+.mode{display:inline-block;border-radius:999px;padding:0 10px;font-weight:700;margin-right:6px}
+.mode.real{background:var(--mint)}.mode.sim{background:var(--line)}
+section.card{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--sub);text-align:right;font-weight:500;padding:4px 6px}
+td{text-align:right;padding:8px 6px;border-top:1px dashed var(--line)}
+th:first-child,td:first-child{text-align:left}
+td .nmc{display:flex;align-items:center;gap:6px;font-weight:700}
+td .ic{width:28px;height:28px}
+td button{min-height:36px;font-size:13px;padding:0 12px}
+.empty{color:var(--sub);font-size:15px;text-align:center;padding:14px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-top:16px;font-size:13px;color:var(--sub)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--card);color:var(--ink);border-radius:999px;padding:10px 20px;box-shadow:0 6px 0 var(--line);font-weight:700;transition:transform .3s;z-index:9;max-width:calc(100vw - 32px)}
+#toast.show{transform:translate(-50%,0)}
+#dlg{position:fixed;inset:0;background:rgba(60,30,60,.35);display:none;place-items:center;z-index:10;padding:16px}
+#dlg.show{display:grid}
+#dlg .card{max-width:360px;text-align:center}
+#dlg .row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.k{position:absolute;width:0;height:0;overflow:hidden}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px dashed var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--sub)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <h1><span id="logo"></span>もこもこ取引所</h1>
+  <div class="total">
+    <div><small>ぜんぶの たから</small><b id="tAll">-</b></div>
+    <div><small>手もちの ポヨ</small><b id="tCash">-</b></div>
+    <div><small>はじめから</small><b id="tPl">-</b></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p class="note" id="note">れんしゅう用の お金「ポヨ」で 売り買いする あそびです。本物の お金は うごきません。</p>
+
+  <div class="grid">
+    <aside class="card mk">
+      <h2>銘柄(めいがら)</h2>
+      <div class="seg tabs" id="tabs" role="group" aria-label="しゅるい" hidden>
+        <button id="tbC" aria-pressed="true">仮想通貨</button>
+        <button id="tbS" aria-pressed="false">米国株</button>
+      </div>
+      <p class="mkS" id="mkS"></p>
+      <ul id="mk"></ul>
+    </aside>
+
+    <main class="card">
+      <div class="top">
+        <span id="selIc"></span>
+        <div><div class="nm" id="selNm" style="font-weight:900;font-size:20px"></div><span class="sym" id="selSym"></span></div>
+        <div><div class="big" id="selPr"></div><span id="selCh" style="font-weight:700"></span></div>
+        <div class="seg" role="group" aria-label="チャートの形">
+          <button id="mCandle" aria-pressed="true">ろうそく</button>
+          <button id="mLine" aria-pressed="false">なめらか</button>
+        </div>
+      </div>
+      <canvas id="chart" aria-label="ねだんの うごき"></canvas>
+      <p class="src" id="src"></p>
+      <div class="bubble"><span id="mascot"></span><p id="say">ねだんは 上がったり 下がったり するよ。ゆっくり 見てみよう。</p></div>
+
+      <div class="duo">
+        <div class="book"><h2>いた(ほしい人・売りたい人)</h2><small>上が 売りたい人、下が 買いたい人</small><div id="book"></div></div>
+        <div class="trades"><h2>みんなの とりひき</h2><small>この画面の中の まねっこです</small><ol id="trades"></ol></div>
+      </div>
+    </main>
+
+    <aside class="card">
+      <div class="side">
+        <button id="sBuy" class="buy on">買う</button>
+        <button id="sSell" class="sell">売る</button>
+      </div>
+      <div class="seg" role="group" aria-label="注文のしかた" style="margin:0">
+        <button id="tMkt" aria-pressed="true" style="flex:1">いまの ねだん</button>
+        <button id="tLmt" aria-pressed="false" style="flex:1">ねだんを 決める</button>
+      </div>
+      <div id="lmtBox" hidden>
+        <label for="lp">この ねだんに なったら(1こ あたりの ポヨ)</label>
+        <input type="number" id="lp" min="0" step="any" inputmode="decimal">
+      </div>
+      <label for="am">何ポヨ ぶん?</label>
+      <div class="qty">
+        <button id="amM" aria-label="1000ポヨ へらす">−</button>
+        <input type="number" id="am" min="1" step="any" value="10000" inputmode="decimal">
+        <button id="amP" aria-label="1000ポヨ ふやす">+</button>
+      </div>
+      <div class="pct" id="pct">
+        <button data-p="25">1/4</button><button data-p="50">はんぶん</button><button data-p="100">めいっぱい</button>
+      </div>
+      <div class="est"><span>数に すると</span><b id="est">-</b></div>
+      <div class="est" style="margin-top:0"><span id="haveL">手もちの ポヨ</span><b id="have">-</b></div>
+      <button id="go" class="buy">買う</button>
+      <p class="hint" id="hint">「いまの ねだん」は すぐ 買えます。「ねだんを 決める」は その ねだんに なるまで まちます。</p>
+    </aside>
+  </div>
+
+  <section class="card">
+    <h2>もっている もの</h2>
+    <div id="hold"></div>
+  </section>
+
+  <div class="duo">
+    <section class="card" style="margin-top:0"><h2>まっている 注文</h2><div id="ords"></div></section>
+    <section class="card" style="margin-top:0"><h2>じぶんの とりひき きろく</h2><div id="log"></div></section>
+  </div>
+
+  <div class="foot">
+    <span id="footT">きろくは この ブラウザに のこります。</span>
+    <button id="reset">さいしょから やりなおす</button>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+<div id="dlg"><div class="card"><p id="dlgT" style="margin:0;font-weight:700">さいしょから やりなおしますか?</p><p class="hint">ポヨが 10万に もどり、もちものと きろくが きえます。</p><div class="row"><button id="dNo">やめる</button><button id="dYes" style="background:var(--up);color:#fff">やりなおす</button></div></div></div>
+
+<i class="k" id="kUp" style="color:var(--up)"></i><i class="k" id="kDn" style="color:var(--dn)"></i><i class="k" id="kSub" style="color:var(--sub)"></i><i class="k" id="kLine" style="color:var(--line)"></i><i class="k" id="kInk" style="color:var(--ink)"></i><i class="k" id="kCard" style="color:var(--card)"></i>
+
+<script type="application/json" id="snap">{"coins":[{"id":"bitcoin","current_price":7200775,"change24h":-1.3243,"sparkline":[46621.6,46671.1,46588,46818.3,46267,46481.5,46816.7,46808.2,46907.5,46721.4,46557.4,45689.6,46701,46713.9,46938.4,46775.2,46624.9,46471.6,46703.9,46766.3,46947.1,47157.4,47446.2,47393.7,47437.4,47564.6,47453.7,47558.7,47467.3,47545.9,47624.1,47689.1,47653.9,47745.9,47803.9,48003.8,48089.9,47959.9,47884.4,47666.5,47766.9,47802.3,47997.2,48035.5,47613.9,47720.3,47868.1,47928.7,47944.6,48087.8,48424.5,48350.3,48627.4,48238.7,48198.1,47673.9,47666.7,47740.5,47856.5,47951.5,47832,47625.5,47960.3,47973,47951.6,47932.7,47875.6,47804.5,47577.1,47677.6,47180,47655.8,47350.9,47275.5,47429.8,47437.6,47317,47013.1,46818.2,46859.9,46878,46795.1,46853.6,46637.9,46971.2,46808.4,46527.4,46701.9,46770.6,46492.1,46367.7,45259,45710.3,45689.1,45552.7,45221,45157.3,44709.1,44411.2,43685,44111,44548.3,44886.9,45292.5,45316.2,45847.8,45787.6,45013.5,45030.1,44978.6,44996.2,45297.1,45413.6,45387,45190.5,45030.1,44252.3,44402.1,44570.3,44798.9,44790.2,44988.4,44718.5,44347.9,44520.6,44219,43771.4,43673.5,43925.8,44057.1,43749.9,43398.6,42804.8,42804.9,42667.4,43354.9,43749.2,43786.1,43918.4,43867.9,43997.7,44308.1,44977.2,44716.9,45058.4,44974.8,45042,45064.9,45168.3,44864.1,44922.2,45419.2,45712.9,45563.7,45513.5,45974.6,45500.2,45721.9,46251.5,46158.1,45839.3,46067.9,45936.3,45678.3,44773.9,45200.3,45174.4,44485.7]},{"id":"ethereum","current_price":229847,"change24h":1.5697,"sparkline":[1448.61,1451.26,1444.01,1447.9,1432.95,1437.66,1452.99,1460.22,1458.69,1451.89,1443.44,1414.54,1440.05,1441.21,1444.31,1445.09,1441.13,1435.29,1443.33,1445.06,1449.09,1451.61,1456.5,1454.55,1456.89,1459.27,1457.8,1461.35,1458.87,1462.7,1462.34,1462.74,1463.59,1466.1,1467.02,1471.23,1471.81,1465.82,1463.3,1458.24,1463.49,1462.76,1467.34,1468.63,1458.02,1463.58,1466.46,1470.26,1470.46,1474.33,1487.56,1486.05,1492.44,1484.79,1486.37,1471.94,1474.11,1472.31,1479.82,1481.17,1480.97,1468.27,1477.43,1477.13,1476.57,1477.98,1475.35,1473.38,1469.09,1474.86,1459.83,1480.9,1471.48,1472.54,1477.43,1482.97,1485.32,1471.36,1460.37,1454.98,1452.74,1449.63,1452.05,1453.17,1457.79,1447.02,1437.33,1445.98,1446.47,1431.26,1423.7,1373.51,1383.62,1389.41,1388.53,1381.56,1379.9,1378.89,1373.74,1356.42,1364.61,1367.76,1373.03,1385.75,1385.91,1401.6,1397.52,1388.74,1384.13,1384.58,1390.8,1401.24,1406.41,1402.89,1398.28,1401.8,1379.33,1387.27,1388.61,1397.04,1401.67,1407.87,1404.41,1391.1,1393.87,1377.96,1367.17,1366.07,1374.4,1375.54,1368.46,1337.7,1313.36,1310.26,1314.39,1340.8,1350.6,1353.12,1349.01,1353.96,1359.26,1368.5,1390.98,1390.26,1395.69,1395.43,1401.46,1404.46,1406.08,1401.69,1405.97,1422.58,1432.84,1439.86,1445.96,1481.2,1465.37,1478.97,1491.71,1486.01,1486.69,1489.16,1489.17,1472.22,1435.5,1450.65,1448.02,1420.6]},{"id":"ripple","current_price":123.05,"change24h":1.9826,"sparkline":[0.779919,0.783547,0.780693,0.782529,0.774366,0.776688,0.781695,0.780042,0.780174,0.77602,0.768681,0.761515,0.770765,0.766617,0.768374,0.76926,0.767038,0.768964,0.77256,0.773087,0.774565,0.77384,0.778203,0.778023,0.778395,0.780996,0.778983,0.779204,0.778259,0.778933,0.779194,0.781051,0.781229,0.784002,0.783688,0.784357,0.786484,0.785933,0.783819,0.778897,0.781733,0.781098,0.782123,0.782256,0.777437,0.780789,0.782041,0.781407,0.782062,0.784346,0.790727,0.790475,0.792846,0.788326,0.787182,0.780905,0.781871,0.782671,0.784418,0.784213,0.783104,0.782121,0.788254,0.789125,0.789173,0.790728,0.78895,0.786245,0.785452,0.787915,0.78005,0.788303,0.783822,0.784787,0.785393,0.785394,0.782858,0.777607,0.775359,0.775724,0.775701,0.774906,0.775869,0.774515,0.77374,0.766229,0.762048,0.767122,0.767457,0.760243,0.759661,0.742617,0.745547,0.747577,0.748515,0.74808,0.742008,0.741539,0.737731,0.734018,0.736176,0.737967,0.741839,0.746464,0.748979,0.755967,0.755831,0.749482,0.743184,0.744285,0.746965,0.751135,0.751916,0.755301,0.752925,0.751818,0.74083,0.737554,0.741794,0.744331,0.744334,0.74679,0.740986,0.738267,0.743917,0.739766,0.735796,0.736253,0.735997,0.733776,0.731974,0.727226,0.720468,0.721687,0.71632,0.727969,0.731222,0.729614,0.727843,0.733452,0.732895,0.733685,0.741182,0.74002,0.743359,0.743299,0.748065,0.753357,0.755465,0.754865,0.754569,0.762469,0.767,0.765001,0.762226,0.77243,0.768322,0.770373,0.778548,0.775449,0.77989,0.788093,0.779231,0.776444,0.761395,0.771838,0.770782,0.761903]},{"id":"solana","current_price":8950.84,"change24h":-0.5498,"sparkline":[57.9519,57.8439,57.5171,57.6405,56.6644,56.7808,57.2721,57.3347,57.4283,57.3195,57.0496,56.0454,56.859,56.8225,56.8881,56.5795,56.1452,56.033,56.8874,57.1372,57.2939,57.4963,57.5916,57.5199,57.6857,57.9106,57.8049,57.8849,57.8321,57.7522,57.7839,57.9606,58.0073,57.9184,57.962,58.0032,57.9693,57.8913,57.7741,57.4104,57.6417,57.5047,57.5554,57.6358,57.0944,57.3171,57.4465,57.6141,57.5364,57.8336,58.0446,58.0054,58.2057,57.8457,57.997,57.4626,57.4637,57.5126,57.3994,57.6114,57.6705,57.4428,57.8404,57.7522,57.8421,57.9695,57.7028,57.6293,57.4278,57.5405,56.9982,57.7226,57.687,57.904,57.9065,57.8558,57.7843,57.3473,57.2525,57.2666,57.1741,57.173,57.5667,57.5713,57.5971,57.1123,56.6655,57.1146,57.0554,56.4259,56.5552,55.1322,55.8506,55.7588,55.564,55.344,55.2431,55.4376,55.0489,54.7977,55.0788,55.4324,55.5152,55.728,55.659,56.3464,56.2783,55.7623,55.3087,55.4683,55.3465,55.7734,56.0887,55.8258,55.4818,55.6951,54.8441,54.9887,55.1365,55.5902,55.7789,55.9456,55.7174,55.2942,55.6711,55.4789,55.123,55.2136,55.2939,55.1995,54.9891,54.4255,53.6192,53.7043,53.0776,53.956,53.7789,53.8822,53.967,54.3485,54.1654,54.3763,55.1457,55.1684,55.4071,55.4798,55.6328,55.8863,56.0636,56.1894,56.29,56.7665,56.9873,56.8895,56.9728,57.7873,57.097,57.5569,58.3617,57.8685,57.6483,57.9895,57.8533,57.3471,56.016,56.4263,56.1313,55.3083]},{"id":"dogecoin","current_price":7.37,"change24h":1.17,"sparkline":[0.0472487,0.0473705,0.0471373,0.0471616,0.0467269,0.046899,0.0473376,0.0475387,0.0473477,0.0471522,0.046712,0.0460559,0.0467319,0.0466111,0.0471102,0.0472404,0.0470229,0.0469403,0.0471548,0.0471917,0.0473037,0.0473844,0.0475274,0.047614,0.047723,0.0478215,0.0477387,0.0477634,0.0476525,0.0477735,0.0476166,0.0477062,0.0476049,0.047674,0.0477715,0.0479556,0.0478861,0.0479259,0.0478373,0.047505,0.0477172,0.0475916,0.0477451,0.047764,0.0475555,0.0478183,0.0479427,0.0480876,0.0479551,0.0482113,0.0485806,0.048754,0.0490517,0.0487943,0.048642,0.0482445,0.0480771,0.0479026,0.0479209,0.0479919,0.0481115,0.0478909,0.0480634,0.0480397,0.0480995,0.0481337,0.0478548,0.0478721,0.0478575,0.0480137,0.0476494,0.04824,0.0481039,0.0481287,0.0482043,0.0480693,0.047886,0.0475169,0.0473724,0.0473407,0.0472723,0.0474428,0.0475965,0.0474666,0.047362,0.0469797,0.0466897,0.0470087,0.0469833,0.0465504,0.0464944,0.0453519,0.0457639,0.0456727,0.0457216,0.0455223,0.0455655,0.0450803,0.044833,0.0443102,0.044404,0.0445631,0.0447193,0.044965,0.04495,0.0457314,0.0456929,0.0450606,0.0446438,0.0446647,0.0445328,0.0449977,0.0450098,0.0449985,0.0448656,0.0447832,0.0441249,0.044268,0.0443285,0.0447147,0.044822,0.0447649,0.0444827,0.0441122,0.0444311,0.04407,0.0434953,0.043516,0.0435654,0.0436217,0.0436672,0.0432107,0.0427059,0.0428597,0.0426858,0.0435031,0.043593,0.0436272,0.0435498,0.0439106,0.0440283,0.0441848,0.0447344,0.0445634,0.0449056,0.0449593,0.0451218,0.0453998,0.0455639,0.0455318,0.0456121,0.0456663,0.0459973,0.0460939,0.0458401,0.0467644,0.0466312,0.0471418,0.0476426,0.0474331,0.0472691,0.0473065,0.0470815,0.0466624,0.0455989,0.0462649,0.0462078,0.0456425]},{"id":"cardano","current_price":20.59,"change24h":3.884,"sparkline":[0.124518,0.125265,0.124931,0.125051,0.12368,0.124145,0.125227,0.126111,0.12558,0.124978,0.124483,0.122558,0.124594,0.124575,0.125851,0.125574,0.124731,0.125045,0.125235,0.124828,0.125133,0.125019,0.124943,0.124992,0.125674,0.126221,0.125759,0.125617,0.125601,0.125433,0.125072,0.125393,0.125147,0.1252,0.125102,0.125909,0.125733,0.125407,0.124689,0.123837,0.124211,0.124425,0.124616,0.124394,0.123422,0.124001,0.123917,0.124216,0.123615,0.124198,0.125109,0.12511,0.125613,0.125086,0.125,0.123928,0.123713,0.123438,0.124086,0.12392,0.123917,0.123306,0.123949,0.124407,0.124285,0.124384,0.123876,0.12363,0.12368,0.123808,0.124458,0.125781,0.125037,0.125045,0.125588,0.125438,0.125051,0.12407,0.123986,0.123486,0.123401,0.123265,0.123975,0.123723,0.12293,0.121951,0.120753,0.120582,0.120456,0.1194,0.119266,0.117102,0.117676,0.117734,0.117728,0.117729,0.117932,0.117994,0.117395,0.116966,0.117436,0.118421,0.119612,0.119905,0.119752,0.122271,0.122425,0.120884,0.12034,0.120368,0.120436,0.120791,0.121393,0.121483,0.121029,0.121247,0.119575,0.119918,0.120524,0.121284,0.121818,0.121725,0.120849,0.120221,0.12096,0.120464,0.119785,0.120136,0.119668,0.12002,0.119732,0.118804,0.117494,0.117575,0.117248,0.119176,0.119566,0.119481,0.119298,0.119841,0.120562,0.120079,0.121358,0.12113,0.121628,0.122324,0.123703,0.124684,0.124802,0.125187,0.126363,0.127203,0.128889,0.129906,0.127793,0.129485,0.128405,0.129335,0.13018,0.129832,0.130085,0.130302,0.129924,0.128891,0.126982,0.129395,0.129889,0.127867]}],"updated":1797567949600}</script>
+<script>
+{
+// 本物の値段をとる中継サーバー(Cloudflare Worker)の URL。
+// 空、またはつながらないときは、ページに入れてある仮想通貨の本物の7日間の値動き(#snap)を ゆっくり再生する。
+// 例: 'https://mokomoko-prices.xxxx.workers.dev'。ためしに ?api=URL でも指定できる。
+const PRICE_API = 'https://mokomoko-prices.tsutamitsu73.workers.dev';
+const API = (new URLSearchParams(location.search).get('api') || PRICE_API).replace(/\/$/, '');
+const START = 100000;
+const REFRESH = 300;     // 本物の値段: 何秒ごとに取りなおすか
+const REPLAY_SEC = 20;   // ふりかえり再生: 1時間ぶんを 何秒で進めるか
+const REPLAY_BACK = 84;  // ふりかえり再生: 何時間前から再生をはじめるか
+const SLOW = 4;          // 板・みんなの とりひき を何秒ごとに変えるか
+const HOUR = 3600e3;
+
+// 銘柄。仮想通貨の id は CoinGecko の id(worker.js の IDS とそろえる)、米国株の id はティッカー(worker.js の STOCKS とそろえる)
+const A = [
+  {id:'bitcoin',  kind:'crypto', name:'ビットコイン', sym:'BTC',  col:'#f7a440', rim:'#e0862a'},
+  {id:'ethereum', kind:'crypto', name:'イーサリアム', sym:'ETH',  col:'#a5a8f0', rim:'#7f83d6'},
+  {id:'solana',   kind:'crypto', name:'ソラナ',       sym:'SOL',  col:'#c9a2f2', rim:'#9f78d6'},
+  {id:'ripple',   kind:'crypto', name:'XRP',          sym:'XRP',  col:'#9fb0c4', rim:'#7a8ca3'},
+  {id:'dogecoin', kind:'crypto', name:'ドージコイン', sym:'DOGE', col:'#f2d27a', rim:'#d6b24e'},
+  {id:'cardano',  kind:'crypto', name:'カルダノ',     sym:'ADA',  col:'#8fb8f5', rim:'#5f90db'},
+  {id:'AAPL',  kind:'stock', name:'アップル',       sym:'AAPL',  col:'#b9c3cf', rim:'#8d99a8'},
+  {id:'MSFT',  kind:'stock', name:'マイクロソフト', sym:'MSFT',  col:'#8cc9f0', rim:'#5aa6d8'},
+  {id:'NVDA',  kind:'stock', name:'エヌビディア',   sym:'NVDA',  col:'#a8dc8a', rim:'#7dbb5c'},
+  {id:'AMZN',  kind:'stock', name:'アマゾン',       sym:'AMZN',  col:'#f6c27a', rim:'#dc9c48'},
+  {id:'GOOGL', kind:'stock', name:'アルファベット', sym:'GOOGL', col:'#f5a3a3', rim:'#d97a7a'},
+  {id:'TSLA',  kind:'stock', name:'テスラ',         sym:'TSLA',  col:'#e9a2c4', rim:'#cc77a0'}
+];
+const AM = Object.fromEntries(A.map(a => [a.id, a]));
+const $ = id => document.getElementById(id);
+const isStock = id => AM[id]?.kind === 'stock';
+
+// --- アイコン: 仮想通貨は まるいコイン、株は 角の丸い 株券。色と 略称と 顔 ---
+const icon = id => {
+  const a = AM[id] || A[0], fs = a.sym.length > 4 ? 7 : a.sym.length > 3 ? 8 : 9.5;
+  const body = a.kind === 'stock'
+    ? `<rect x="3" y="5" width="34" height="32" rx="9" fill="${a.rim}"/><rect x="3" y="3" width="34" height="32" rx="9" fill="${a.col}"/><rect x="6.5" y="6.5" width="27" height="25" rx="6" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>`
+    : `<circle cx="20" cy="21" r="17" fill="${a.rim}"/><circle cx="20" cy="19.5" r="17" fill="${a.col}"/><circle cx="20" cy="19.5" r="13.5" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>`;
+  return `<svg class="ic" viewBox="0 0 40 40" aria-hidden="true">${body}<text x="20" y="16.5" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#fff" font-family="sans-serif">${a.sym}</text><circle cx="15" cy="23" r="1.7" fill="#4a3550"/><circle cx="25" cy="23" r="1.7" fill="#4a3550"/><path d="M17.5 26.5q2.5 2.4 5 0" stroke="#4a3550" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="11.5" cy="26" r="2" fill="#ff9db8" opacity=".75"/><circle cx="28.5" cy="26" r="2" fill="#ff9db8" opacity=".75"/></svg>`;
+};
+const bunny = mood => {
+  const m = mood > 0 ? '<path d="M24 36q6 6 12 0" stroke="#4a3550" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+          : mood < 0 ? '<path d="M25 38q5 -3 10 0" stroke="#4a3550" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+          : '<path d="M26 37q4 3 8 0" stroke="#4a3550" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  return `<svg viewBox="0 0 60 60" aria-hidden="true"><ellipse cx="21" cy="14" rx="6" ry="14" fill="#fff" stroke="#f6c7d8" stroke-width="2" transform="rotate(-10 21 14)"/><ellipse cx="39" cy="14" rx="6" ry="14" fill="#fff" stroke="#f6c7d8" stroke-width="2" transform="rotate(10 39 14)"/><ellipse cx="21" cy="15" rx="2.6" ry="9" fill="#ffc2d4" transform="rotate(-10 21 15)"/><ellipse cx="39" cy="15" rx="2.6" ry="9" fill="#ffc2d4" transform="rotate(10 39 15)"/><ellipse cx="30" cy="36" rx="20" ry="18" fill="#fff" stroke="#f6c7d8" stroke-width="2"/><circle cx="22" cy="32" r="2.6" fill="#4a3550"/><circle cx="38" cy="32" r="2.6" fill="#4a3550"/><circle cx="17" cy="38" r="3.4" fill="#ffb3c8"/><circle cx="43" cy="38" r="3.4" fill="#ffb3c8"/>${m}</svg>`;
+};
+
+// --- 値段のデータ ---
+// D = { pts:{id:[{t, p}]}, now:{id}, ch:{id}, usd:{id}, t1, stocks:true/false, open, nextOpen, day, fx }
+// p は ポヨ(=円)。CoinGecko の 7日間の値動きは ドル建てなので、いまの円の値段に合わせて 割合で換算する。
+function parseCrypto(j, D){
+  D.t1 = Number(j?.updated) || Date.now();
+  for (const m of Array.isArray(j?.coins) ? j.coins : []){
+    const id = String(m.id), p = Number(m.current_price);
+    if (!AM[id] || isStock(id) || !(p > 0)) continue;
+    const raw = (m.sparkline || []).map(Number).filter(v => v > 0), fx = raw.length ? p / raw[raw.length-1] : 1;
+    const n = raw.length;
+    D.pts[id] = n ? raw.map((v, i) => ({t: D.t1 - (n-1-i) * HOUR, p: v * fx})) : [{t: D.t1, p}];
+    D.now[id] = p; D.ch[id] = Number(m.change24h) || 0;
+  }
+  if (!A.filter(a => !isStock(a.id)).every(a => D.pts[a.id])) throw new Error('missing');
+}
+function parseStocks(j, D){
+  const fx = Number(j?.usdjpy);
+  if (!(fx > 0) || !Array.isArray(j?.list)) return;
+  D.fx = fx; D.open = !!j.open; D.nextOpen = Number(j.nextOpen) || 0; D.day = String(j.day || ''); D.stockUpd = Number(j.updated) || 0;
+  for (const s of j.list){
+    const id = String(s.sym), usd = Number(s.price), pc = Number(s.prevClose);
+    if (!isStock(id) || !(usd > 0)) continue;
+    const ser = (Array.isArray(s.series) ? s.series : []).map(x => ({t: Number(x[0]), p: Number(x[1]) * fx})).filter(x => x.t > 0 && x.p > 0);
+    D.pts[id] = ser.length ? ser : [{t: D.stockUpd, p: usd * fx}];
+    D.now[id] = usd * fx; D.usd[id] = usd; D.ch[id] = pc > 0 ? (usd / pc - 1) * 100 : 0;
+  }
+  D.stocks = A.filter(a => isStock(a.id)).every(a => D.pts[a.id]);
+}
+const getJson = async (path) => {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+  try { const r = await fetch(API + path, {signal: ctl.signal}); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+};
+async function fetchLive(){
+  const D = {pts:{}, now:{}, ch:{}, usd:{}, stocks:false};
+  const [c, s] = await Promise.allSettled([getJson('/markets'), getJson('/stocks')]);
+  if (c.status !== 'fulfilled') throw new Error('markets');
+  parseCrypto(c.value, D);
+  if (s.status === 'fulfilled') try { parseStocks(s.value, D); } catch(e){ D.stocks = false; }
+  return D;
+}
+function fromSnap(){ const D = {pts:{}, now:{}, ch:{}, usd:{}, stocks:false}; parseCrypto(JSON.parse($('snap').textContent), D); return D; }
+
+let LIVE = false, D = null, S, KEY = '', trades = [], book = [], sayT = 0, wait = REFRESH, apiErr = false;
+const N = id => D.pts[id].length;
+const cryptoIds = () => A.filter(a => !isStock(a.id)).map(a => a.id);
+const startIdx = () => Math.max(0, Math.min(...cryptoIds().map(id => N(id))) - 1 - REPLAY_BACK);
+const idxOf = id => Math.min(S.idx, N(id) - 1);
+const replaying = id => !LIVE && !isStock(id);
+const price = id => replaying(id) ? D.pts[id][idxOf(id)].p : D.now[id];
+const chg = id => {
+  if (!replaying(id)) return D.ch[id] || 0;
+  const s = D.pts[id], i = idxOf(id); return (s[i].p / s[Math.max(0, i-24)].p - 1) * 100;
+};
+const nowTime = () => replaying(S.sel) ? D.pts[S.sel][idxOf(S.sel)].t : Date.now();
+const atEnd = () => !LIVE && cryptoIds().every(id => S.idx >= N(id) - 1);
+const closed = id => isStock(id) && !D.open;
+// チャートのろうそく: 仮想通貨は 7日間を3時間ごと(再生は 72時間を1時間ごと)、米国株は その日を10分ごと
+function candles(id){
+  const s = D.pts[id], out = [];
+  let from = 0, to = s.length - 1, step = isStock(id) ? 2 : 3;
+  if (replaying(id)){ to = idxOf(id); from = Math.max(0, to - 72); step = 1; }
+  for (let i = from + (replaying(id) ? 1 : 0); i <= to; i += step){
+    const g = s.slice(i, Math.min(i + step, to + 1)).map(x => x.p), o = i ? s[i-1].p : g[0];
+    out.push({o, h:Math.max(o, ...g), l:Math.min(o, ...g), c:g[g.length-1], t:s[i].t});
+  }
+  if (!out.length) out.push({o:s[to].p, h:s[to].p, l:s[to].p, c:s[to].p, t:s[to].t});
+  if (!replaying(id)){ const k = out[out.length-1], p = D.now[id]; k.c = p; k.h = Math.max(k.h, p); k.l = Math.min(k.l, p); }
+  return out;
+}
+
+// --- 表示の形 ---
+const dec = p => p < 10 ? 3 : p < 100 ? 2 : p < 1000 ? 1 : 0;
+const fp = p => p.toLocaleString('ja-JP', {minimumFractionDigits:dec(p), maximumFractionDigits:dec(p)});
+const fy = n => Math.round(n).toLocaleString('ja-JP') + ' ポヨ';
+const fq = q => q >= 100 ? q.toLocaleString('ja-JP', {maximumFractionDigits:2}) : q >= 1 ? q.toLocaleString('ja-JP', {maximumFractionDigits:4}) : q > 0 ? q.toPrecision(3).replace(/0+$/, '') : '0';
+const fusd = v => '$' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const sg = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(2) + '%';
+const cls = n => n >= 0 ? 'up' : 'dn';
+const arrow = n => n >= 0 ? '↗' : '↘';
+const md = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()}`; };
+const mdh = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}時`; };
+const mdhm = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; };
+const total = () => S.cash + Object.entries(S.hold).reduce((s,[id,h]) => s + (AM[id] && D.pts[id] ? h.q*price(id) : h.cost), 0);
+const hq = id => S.hold[id]?.q || 0;
+const unit = () => S.type==='lmt' && +$('lp').value > 0 ? +$('lp').value : price(S.sel);
+const shown = () => A.filter(a => D.pts[a.id] && (S.tab === 'stock' ? isStock(a.id) : !isStock(a.id)));
+
+const fresh = () => ({cash:START, hold:{}, orders:[], log:[], sel:A[0].id, tab:'crypto', side:'buy', type:'mkt', mode:'candle', idx:LIVE ? 0 : startIdx(), nid:1});
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.cash === 'number' && d.hold) return d; } catch(e){} return null; }
+
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'), 2600); }
+function say(t){ $('say').textContent=t; sayT=12; }
+
+// --- 売り買い(練習用のお金「ポヨ」。小さい数でも持てる) ---
+function fill(id, side, q, p, lim){
+  if (side === 'buy'){
+    if (q*p > S.cash + 0.5) return 'ポヨが たりないみたい';
+    const cost = Math.min(q*p, S.cash); q = cost / p; S.cash -= cost;
+    const h = S.hold[id] || {q:0, cost:0}; h.q += q; h.cost += cost; S.hold[id] = h;
+  } else {
+    const h = S.hold[id]; if (!h || h.q < q * 0.999999) return 'もっている ぶんより 多いよ';
+    q = Math.min(q, h.q);
+    const avg = h.cost / h.q; h.q -= q; h.cost -= avg*q; S.cash += q*p;
+    if (h.q <= 1e-12 || h.q * p < 0.01) delete S.hold[id];
+  }
+  S.log.unshift({t:nowTime(), id, side, q, p, lim:!!lim}); S.log = S.log.slice(0, 50);
+  save(); return '';
+}
+// 金額から数を決める。売りで ほぼ全部なら ぜんぶ売る。
+function qtyFor(id, side, amt, p){ let q = amt / p; if (side === 'sell' && q >= hq(id) * 0.999) q = hq(id); return q; }
+function submit(){
+  const id = S.sel, amt = +$('am').value;
+  if (!(amt > 0)) return toast('何ポヨ ぶんかを 入れてね');
+  if (S.type === 'mkt'){
+    if (closed(id)) return toast('いまは 市場が お休み。「ねだんを 決める」で 注文を おいておけるよ');
+    const p = price(id), err = fill(id, S.side, qtyFor(id, S.side, amt, p), p);
+    if (err) return toast(err);
+    toast(`${AM[id].name}を ${fy(amt)}ぶん ${S.side==='buy'?'買いました':'売りました'}!`);
+    say(S.side==='buy' ? 'やったね! これから どうなるか 見てみよう。' : 'おつかれさま。売ったら ポヨに もどるよ。');
+  } else {
+    const lp = +$('lp').value;
+    if (!(lp > 0)) return toast('ねだんを 入れてね');
+    const q = qtyFor(id, S.side, amt, lp);
+    if (S.side==='sell' && q > hq(id) * 1.000001) return toast('もっている ぶんより 多いよ');
+    S.orders.push({n:S.nid++, id, side:S.side, q, p:lp});
+    save(); toast(`${fp(lp)} ポヨに なったら ${S.side==='buy'?'買います':'売ります'}`);
+    say(closed(id) ? '注文を おいたよ。市場が ひらいて その ねだんに なったら 成立するよ。' : '注文を おいたよ。その ねだんに なるまで まってるね。');
+  }
+  render();
+}
+function checkOrders(){
+  for (const o of [...S.orders]){
+    if (!AM[o.id] || !D.pts[o.id] || closed(o.id)) continue;
+    const p = price(o.id);
+    if ((o.side==='buy' && p <= o.p) || (o.side==='sell' && p >= o.p)){
+      S.orders = S.orders.filter(x => x !== o);
+      const err = fill(o.id, o.side, o.q, o.p, true);
+      toast(err ? `注文を とりけしました(${err})` : `まっていた注文が できました! ${AM[o.id].name} ${fq(o.q)} ${AM[o.id].sym}`);
+    }
+  }
+}
+
+// --- 時間の すすみ ---
+async function refresh(){
+  try { D = await fetchLive(); apiErr = false; checkOrders(); save(); }
+  catch(e){ apiErr = true; }
+  if (!D.pts[S.sel]){ S.sel = A[0].id; S.tab = 'crypto'; }
+  render();
+}
+function slowStuff(){
+  // 板と みんなの とりひき(ふんいき用の まねっこ)。ゆっくり かえる。お休み中は うごかさない
+  const p = price(S.sel);
+  book = [...Array(5)].map((_,i) => ({d:(i+1)*p*0.0015, q:(3000+Math.random()*60000)/p}));
+  if (closed(S.sel)) return;
+  trades.unshift({side:Math.random()<.5?'buy':'sell', p:p*(1+(Math.random()-.5)*.002), q:(1000+Math.random()*30000)/p, t:new Date()});
+  trades = trades.slice(0, 6);
+}
+let sec = 0;
+function tick(){
+  sec++;
+  if (LIVE){ if (--wait <= 0){ wait = REFRESH; refresh(); } }
+  else if (!atEnd() && --wait <= 0){
+    wait = REPLAY_SEC; S.idx++; checkOrders(); save();
+    if (atEnd()) say('いちばん 新しい ねだんに 追いついたよ。');
+  }
+  if (sec % SLOW === 0) slowStuff();
+  if (--sayT <= 0) mood();
+  render();
+}
+function mood(){
+  const pl = total() - START, c = chg(S.sel);
+  const lines = closed(S.sel) ? ['米国の 市場は いま お休み。ひらくのは 日本の 夜だよ。','お休みの 間は ねだんが うごかないよ。']
+    : pl > 500 ? ['すごい! たからが ふえてるね。','いい ちょうし! でも ひといきついてもいいよ。']
+    : pl < -500 ? ['だいじょうぶ、れんしゅう だからね。','下がる日も あるよ。ゆっくり いこう。']
+    : c >= 0 ? [isStock(S.sel) ? 'きのうの 終わりより 上むき みたい。' : 'この24時間は 上むき みたい。','ねだんは 上がったり 下がったり するよ。','少しずつ ためして みよう。']
+             : [isStock(S.sel) ? 'きのうの 終わりより ちょっと 下むき。' : 'この24時間は ちょっと 下むき。','あわてなくて だいじょうぶ。','「ねだんを 決める」で まつのも いいよ。'];
+  $('say').textContent = lines[Math.floor(Math.random()*lines.length)];
+  $('mascot').innerHTML = bunny(pl > 500 ? 1 : pl < -500 ? -1 : 0);
+  sayT = 12;
+}
+
+// --- 画面 ---
+const spark = id => {
+  const c = candles(id).map(k => k.c), mn = Math.min(...c), mx = Math.max(...c), r = mx-mn || 1, n = Math.max(c.length-1, 1);
+  return `<svg width="100%" height="16" viewBox="0 0 60 16" preserveAspectRatio="none" aria-hidden="true"><polyline points="${c.map((v,i)=>`${i*60/n},${14-(v-mn)/r*12}`).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+};
+function renderMk(){
+  $('tabs').hidden = !D.stocks;
+  $('tbC').setAttribute('aria-pressed', S.tab !== 'stock'); $('tbS').setAttribute('aria-pressed', S.tab === 'stock');
+  $('mkS').innerHTML = S.tab === 'stock' && D.stocks
+    ? (D.open ? '<b>ひらいて います</b>(5分ごとに 更新)' : `<b>お休み中</b>${D.nextOpen ? `(つぎは ${mdhm(D.nextOpen)} から)` : ''}`)
+    : '';
+  $('mk').innerHTML = shown().map(a => { const c = chg(a.id); return `<li><button data-id="${a.id}" aria-pressed="${a.id===S.sel}">${icon(a.id)}<span><span class="nm">${a.name}</span><span class="pr">${fp(price(a.id))} ポヨ</span></span><span class="ch ${cls(c)}">${arrow(c)} ${sg(c)}<br>${spark(a.id)}</span></button></li>`; }).join('');
+}
+function renderInfo(){
+  const id = S.sel, cg = 'Price data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>';
+  if (LIVE){
+    $('note').innerHTML = '<span class="mode real">本物の ねだん</span>本物の ねだん(数分 おくれ)です。売り買いは れんしゅう用の お金「ポヨ」(1ポヨ = 1円)で、本物の お金は うごきません。';
+    $('src').innerHTML = isStock(id)
+      ? `${D.day ? md(Date.parse(D.day + 'T12:00:00')) : ''} の 値動き・10分ごとの ろうそく ・ 1ドル = ${D.fx.toFixed(2)} ポヨ で 計算 ・ Stock data by <a href="https://finnhub.io" target="_blank" rel="noopener">Finnhub</a>${apiErr ? '(いま 更新 できません)' : ''}`
+      : `7日間・3時間ごとの ろうそく ・ ${mdhm(D.t1)} の ねだん${apiErr ? '(いま 更新 できません)' : ''} ・ ${cg}`;
+    $('footT').textContent = `ねだんは 5分ごとに 新しく なります(つぎまで ${Math.floor(wait/60)}分${wait%60}びょう)。米国株は 日本時間の 夜〜朝(23:30〜6:00、夏は 22:30〜5:00)に うごきます。きろくは この ブラウザに のこります。投資の すすめでは ありません。`;
+  } else {
+    const t = nowTime(), first = D.pts[id][0].t;
+    $('note').innerHTML = `<span class="mode sim">ふりかえり 再生</span>本物の 仮想通貨の ${md(first)}〜${md(D.t1)} の ねだんを、1時間ぶんを ${REPLAY_SEC}びょうで ゆっくり 再生しています。売り買いは れんしゅう用の お金「ポヨ」で、本物の お金は うごきません。`;
+    $('src').innerHTML = `3日間・1時間ごとの ろうそく ・ いま ${mdh(t)} の ねだん ・ ${cg}`;
+    $('footT').textContent = atEnd() ? `${mdh(D.t1)} の いちばん 新しい ねだんまで 再生しました。「さいしょから やりなおす」で もう一度 再生できます。`
+      : `つぎの 1時間まで あと ${wait}びょう。米国株は 中継サーバーに つながった ときに 見られます。きろくは この ブラウザに のこります。`;
+  }
+}
+function render(){
+  const id = S.sel, a = AM[id], p = price(id), c = chg(id), off = closed(id);
+  renderMk(); renderInfo();
+  $('selIc').innerHTML = icon(id); $('selNm').textContent = a.name;
+  $('selSym').textContent = a.sym + ' / ポヨ' + (isStock(id) ? ` ・ ${fusd(D.usd[id])}${off ? ' ・ お休み中' : ''}` : '');
+  $('selPr').textContent = fp(p) + ' ポヨ'; $('selCh').className = cls(c); $('selCh').textContent = `${arrow(c)} ${sg(c)}(${isStock(id) ? 'きのうの 終わりから' : '24時間'})`;
+  // 板(ふんいき用)
+  if (!book.length) slowStuff();
+  const mq = Math.max(...book.map(x=>x.q));
+  $('book').innerHTML = [...book].reverse().map(x => `<div class="a"><i style="width:${x.q/mq*100}%"></i><span class="dn">${fp(p+x.d)}</span><span>${fq(x.q)}</span></div>`).join('')
+    + `<span class="mid ${cls(c)}">${fp(p)}</span>`
+    + book.map(x => `<div class="b"><i style="width:${x.q/mq*100}%"></i><span class="up">${fp(p-x.d)}</span><span>${fq(x.q)}</span></div>`).join('');
+  $('trades').innerHTML = trades.map(t => `<li><span class="${t.side==='buy'?'up':'dn'}">${t.side==='buy'?'買い':'売り'}</span><span>${fp(t.p)} × ${fq(t.q)}</span><small>${t.t.toLocaleTimeString('ja-JP')}</small></li>`).join('') || `<li class="empty">${off ? 'お休み中です' : 'まだ ありません'}</li>`;
+  // 合計
+  const tot = total(), pl = tot - START;
+  $('tAll').textContent = fy(tot); $('tCash').textContent = fy(S.cash);
+  $('tPl').className = cls(pl); $('tPl').textContent = (pl>=0?'+':'−') + fy(Math.abs(pl));
+  // 注文フォーム
+  const buy = S.side === 'buy', u = unit(), amt = Math.max(0, +$('am').value || 0);
+  $('sBuy').classList.toggle('on', buy); $('sSell').classList.toggle('on', !buy);
+  $('tMkt').setAttribute('aria-pressed', S.type==='mkt'); $('tLmt').setAttribute('aria-pressed', S.type==='lmt');
+  $('lmtBox').hidden = S.type !== 'lmt';
+  $('est').textContent = fq(qtyFor(id, S.side, amt, u)) + ' ' + a.sym;
+  $('haveL').textContent = buy ? '手もちの ポヨ' : 'もっている ぶん';
+  $('have').textContent = buy ? fy(S.cash) : `${fq(hq(id))} ${a.sym}(${fy(hq(id)*p)})`;
+  const g = $('go'); g.className = S.side;
+  g.textContent = off && S.type==='mkt' ? 'お休み中(ねだんを 決めて 注文できます)' : `${a.name}を ${fy(amt)}ぶん ${buy?'買う':'売る'}`;
+  g.disabled = amt <= 0 || (S.type==='mkt' && (off || (buy ? amt > S.cash + 0.5 : hq(id) <= 0))) || (!buy && hq(id) <= 0);
+  $('hint').textContent = off ? '米国の 市場が お休みの 間は「いまの ねだん」で 売り買い できません。「ねだんを 決める」で 注文を おいておくと、ひらいてから その ねだんに なったときに 成立します。'
+    : '「いまの ねだん」は すぐ 買えます。「ねだんを 決める」は その ねだんに なるまで まちます。';
+  // もちもの
+  const hs = Object.entries(S.hold).filter(([hid]) => AM[hid] && D.pts[hid]);
+  $('hold').innerHTML = hs.length ? `<div class="scroll"><table class="stack"><thead><tr><th>銘柄</th><th>数</th><th>買ったときの平均</th><th>いま</th><th>そんとく</th><th></th></tr></thead><tbody>${hs.map(([hid,h]) => { const v=h.q*price(hid), d=v-h.cost, r=h.cost ? d/h.cost*100 : 0; return `<tr><td><span class="nmc">${icon(hid)}${AM[hid].name}</span></td><td>${fq(h.q)} ${AM[hid].sym}</td><td>${fp(h.cost/h.q)} ポヨ</td><td>${fp(price(hid))} ポヨ</td><td class="${cls(d)}">${d>=0?'+':'−'}${fy(Math.abs(d))}(${sg(r)})</td><td><button data-sell="${hid}">売る</button></td></tr>`; }).join('')}</tbody></table></div>`
+    : '<p class="empty">まだ なにも もっていません。気になる銘柄を 少し 買ってみよう。</p>';
+  const os = S.orders.filter(o => AM[o.id]);
+  $('ords').innerHTML = os.length ? `<div class="scroll"><table><tbody>${os.map(o => `<tr><td><span class="nmc">${icon(o.id)}${AM[o.id].name}</span></td><td class="${o.side==='buy'?'up':'dn'}">${o.side==='buy'?'買い':'売り'} ${fq(o.q)} ${AM[o.id].sym}</td><td>${fp(o.p)} ポヨ</td><td><button data-cancel="${o.n}">とりけす</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">まっている 注文は ありません</p>';
+  const ls = S.log.filter(l => AM[l.id]).slice(0, 8);
+  $('log').innerHTML = ls.length ? `<div class="scroll"><table><tbody>${ls.map(l => `<tr><td><span class="nmc">${icon(l.id)}${AM[l.id].name}</span></td><td class="${l.side==='buy'?'up':'dn'}">${l.side==='buy'?'買い':'売り'} ${fq(l.q)} ${AM[l.id].sym}</td><td>${fy(l.q*l.p)}</td><td style="color:var(--sub);font-size:13px">${mdh(l.t)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">まだ とりひきは ありません</p>';
+  $('mCandle').setAttribute('aria-pressed', S.mode==='candle'); $('mLine').setAttribute('aria-pressed', S.mode==='line');
+  draw();
+}
+
+// --- チャート ---
+const col = id => getComputedStyle($(id)).color;
+function draw(){
+  const cv = $('chart'), w = cv.clientWidth, h = cv.clientHeight, d = devicePixelRatio || 1;
+  if (!w || !S || !D) return;
+  cv.width = w*d; cv.height = h*d;
+  const g = cv.getContext('2d'); g.scale(d, d);
+  const cs = candles(S.sel), n = Math.max(cs.length, isStock(S.sel) ? 39 : 0), up = col('kUp'), dn = col('kDn'), sub = col('kSub'), ln = col('kLine'), card = col('kCard'), ink = col('kInk');
+  let mn = Math.min(...cs.map(k=>k.l)), mx = Math.max(...cs.map(k=>k.h)); const pad = (mx-mn)*.12 || mx*.01; mn -= pad; mx += pad;
+  g.font = '700 13px "Zen Maru Gothic", sans-serif'; g.textBaseline = 'middle';
+  const R = Math.ceil(Math.max(g.measureText(fp(mx)).width, g.measureText(fp(mn)).width)) + 24, T = 30, B = 26, W = w - R - 8, H = h - T - B;
+  const y = v => T + (mx - v) / (mx - mn) * H, cw = W / n;
+  // 銘柄の名前(どのチャートか わかるように)
+  g.fillStyle = ink; g.font = '900 15px "Zen Maru Gothic", sans-serif'; g.fillText(`${AM[S.sel].name}(${AM[S.sel].sym})`, 10, 12);
+  g.font = '500 13px "Zen Maru Gothic", sans-serif';
+  for (let i=0; i<=4; i++){
+    const v = mn + (mx-mn)*i/4, yy = y(v);
+    g.strokeStyle = ln; g.lineWidth = 1; g.setLineDash([4,6]); g.beginPath(); g.moveTo(8, yy); g.lineTo(8+W, yy); g.stroke();
+    g.setLineDash([]); g.fillStyle = sub; g.fillText(fp(v), W + 18, yy);
+  }
+  // 時間の目盛り(株は 1時間ごと、仮想通貨は 日付ごと)
+  g.textAlign = 'center';
+  const key = t => isStock(S.sel) ? new Date(t).getHours() : new Date(t).getDate();
+  const lab = t => isStock(S.sel) ? `${new Date(t).getHours()}時` : md(t);
+  cs.forEach((k, i) => {
+    if (i && key(k.t) === key(cs[i-1].t)) return;
+    const x = 8 + i*cw;
+    if (i){ g.strokeStyle = ln; g.setLineDash([2,6]); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T+H); g.stroke(); g.setLineDash([]); }
+    if (x > 24 && x < 8 + W - 16){ g.fillStyle = sub; g.fillText(lab(k.t), x, T + H + 15); }
+  });
+  g.textAlign = 'start';
+  if (S.mode === 'candle'){
+    cs.forEach((k, i) => {
+      const x = 8 + i*cw + cw/2, c = k.c >= k.o ? up : dn;
+      g.strokeStyle = c; g.lineWidth = 2; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y(k.h)); g.lineTo(x, y(k.l)); g.stroke();
+      const top = y(Math.max(k.o,k.c)), bh = Math.max(3, Math.abs(y(k.o)-y(k.c))), bw = Math.max(2, Math.min(cw*.62, 14));
+      g.fillStyle = c; g.beginPath(); g.roundRect(x-bw/2, top, bw, bh, Math.min(bw/2, 5)); g.fill();
+    });
+  } else {
+    const pts = cs.map((k,i) => [8 + i*cw + cw/2, y(k.c)]), c = cs[cs.length-1].c >= cs[0].o ? up : dn, m = pts.length;
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (let i=1; i<m; i++){ const [px,py]=pts[i-1], [qx,qy]=pts[i], mxp=(px+qx)/2; g.bezierCurveTo(mxp,py,mxp,qy,qx,qy); }
+    g.strokeStyle = c; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke();
+    g.lineTo(pts[m-1][0], T+H); g.lineTo(pts[0][0], T+H); g.closePath();
+    g.globalAlpha = .16; g.fillStyle = c; g.fill(); g.globalAlpha = 1;
+    const [lx, ly] = pts[m-1];
+    g.fillStyle = card; g.beginPath(); g.arc(lx, ly, 7, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(lx, ly, 4.5, 0, 7); g.fill();
+  }
+  const p = price(S.sel), py = y(p), c = chg(S.sel) >= 0 ? up : dn;
+  g.strokeStyle = c; g.setLineDash([2,4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(8, py); g.lineTo(8+W, py); g.stroke(); g.setLineDash([]);
+  g.fillStyle = c; g.beginPath(); g.roundRect(W + 10, py - 12, R - 4, 24, 12); g.fill();
+  g.fillStyle = '#fff'; g.font = '700 13px "Zen Maru Gothic", sans-serif'; g.fillText(fp(p), W + 18, py);
+  for (const o of S.orders.filter(o => o.id === S.sel && o.p > mn && o.p < mx)){
+    const oy = y(o.p); g.strokeStyle = o.side==='buy' ? up : dn; g.globalAlpha = .6; g.setLineDash([8,6]);
+    g.beginPath(); g.moveTo(8, oy); g.lineTo(8+W, oy); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    g.fillStyle = o.side==='buy' ? up : dn; g.fillText(o.side==='buy'?'買いまち':'売りまち', 14, oy - 10);
+  }
+  if (closed(S.sel)){
+    g.font = '900 15px "Zen Maru Gothic", sans-serif'; g.textAlign = 'end'; g.fillStyle = sub;
+    g.fillText('お休み中', 8 + W - 8, 12); g.textAlign = 'start';
+  }
+}
+
+// --- 操作 ---
+const setLp = () => { $('lp').value = +price(S.sel).toFixed(dec(price(S.sel))); };
+const pick = id => { S.sel = id; setLp(); book = []; trades = []; render(); };
+function bind(){
+  $('mk').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) pick(b.dataset.id); });
+  $('tbC').onclick = () => { S.tab = 'crypto'; pick(shown()[0].id); };
+  $('tbS').onclick = () => { if (!D.stocks) return; S.tab = 'stock'; pick(shown()[0].id); };
+  $('sBuy').onclick = () => { S.side='buy'; render(); };
+  $('sSell').onclick = () => { S.side='sell'; render(); };
+  $('tMkt').onclick = () => { S.type='mkt'; render(); };
+  $('tLmt').onclick = () => { S.type='lmt'; if (!+$('lp').value) setLp(); render(); };
+  $('amM').onclick = () => { $('am').value = Math.max(1000, Math.round((+$('am').value || 0) - 1000)); render(); };
+  $('amP').onclick = () => { $('am').value = Math.round((+$('am').value || 0) + 1000); render(); };
+  $('am').oninput = render; $('lp').oninput = render;
+  $('pct').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    const r = +b.dataset.p/100, max = S.side==='buy' ? S.cash : hq(S.sel) * unit();
+    $('am').value = r === 1 ? Math.floor(max*100)/100 : Math.floor(max*r); render(); });
+  $('go').onclick = submit;
+  $('mCandle').onclick = () => { S.mode='candle'; render(); };
+  $('mLine').onclick = () => { S.mode='line'; render(); };
+  $('hold').addEventListener('click', e => { const b = e.target.closest('[data-sell]'); if (!b) return;
+    const id = b.dataset.sell; S.tab = isStock(id) ? 'stock' : 'crypto'; S.side = 'sell'; S.type = 'mkt'; pick(id);
+    $('am').value = Math.floor(hq(id)*price(id)*100)/100; render(); $('go').scrollIntoView({block:'center', behavior:'smooth'}); });
+  $('ords').addEventListener('click', e => { const b = e.target.closest('[data-cancel]'); if (!b) return;
+    S.orders = S.orders.filter(o => o.n !== +b.dataset.cancel); save(); toast('注文を とりけしました'); render(); });
+  $('reset').onclick = () => $('dlg').classList.add('show');
+  $('dNo').onclick = () => $('dlg').classList.remove('show');
+  $('dYes').onclick = () => { S = fresh(); wait = LIVE ? wait : REPLAY_SEC; trades = []; book = []; save(); $('dlg').classList.remove('show'); toast('さいしょから はじめます!'); mood(); setLp(); render(); };
+  const ro = new ResizeObserver(draw); ro.observe($('chart'));
+  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', draw);
+  const mo = new MutationObserver(draw); mo.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+}
+
+async function start(d){
+  $('logo').innerHTML = bunny(1); $('mascot').innerHTML = bunny(0);
+  if (API){
+    $('say').textContent = '本物の ねだんを よみこみ中…';
+    try { D = await fetchLive(); LIVE = true; } catch(e){ D = null; }
+  }
+  if (!D) D = fromSnap();
+  KEY = LIVE ? 'mokomoko-exchange-v3-live' : 'mokomoko-exchange-v3-replay';
+  wait = LIVE ? REFRESH : REPLAY_SEC;
+  S = (d && d.S && d.live === LIVE) ? d.S : (load() || fresh());
+  if (!S.tab) S.tab = 'crypto';
+  if (!AM[S.sel] || !D.pts[S.sel]){ S.sel = A[0].id; S.tab = 'crypto'; }
+  if (!LIVE && !(S.idx >= 0)) S.idx = startIdx();
+  checkOrders();
+  setLp(); bind(); render(); sayT = 6;
+  if (API && !LIVE) say('本物の いまの ねだんが とれなかったので、ふりかえり 再生で あそぼう。');
+  else if (LIVE) say(D.stocks ? '本物の ねだんを よみこんだよ。米国株の タブも 見てみてね。' : '本物の いまの ねだんを よみこんだよ。');
+  else say('本物の ねだんを ゆっくり 再生するよ。日付は チャートの 下に あるよ。');
+  window.claude?.hot?.snapshot?.(() => ({S, live: LIVE}));
+  setInterval(tick, 1000);
+  document.fonts?.ready?.then(draw);
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
