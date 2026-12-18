@@ -89,7 +89,7 @@ input[type=number]{width:100%;min-height:44px;border-radius:16px;border:2px soli
 .hint{font-size:13px;color:var(--sub);margin:8px 0 0}
 .src{font-size:13px;color:var(--sub);margin:4px 0 0;text-align:right}.src a{color:inherit}
 .src:empty{display:none}
-.tabs{margin:0 0 6px}.tabs button{flex:1;padding:0 4px;font-size:13px;white-space:nowrap}
+.tabs{margin:0 0 6px;flex-wrap:wrap;border-radius:20px}.tabs button{flex:1 1 auto;padding:0 6px;font-size:13px;white-space:nowrap;min-height:34px}
 .mkS{font-size:13px;color:var(--sub);margin:0 0 8px}.mkS:empty{display:none}
 .mkS b{color:var(--ink)}
 .mode{display:inline-block;border-radius:999px;padding:0 10px;font-weight:700;margin-right:6px}
@@ -226,6 +226,7 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
         <button id="tbC" aria-pressed="true">仮想通貨</button>
         <button id="tbS" aria-pressed="false">米国株</button>
         <button id="tbI" aria-pressed="false">指数・金</button>
+        <button id="tbB" aria-pressed="false">債券</button>
       </div>
       <p class="mkS" id="mkS"></p>
       <ul id="mk"></ul>
@@ -354,8 +355,15 @@ const A = [
   {id:'QQQ', kind:'stock', tab:'index', name:'ナスダック100', sym:'QQQ', col:'#9fc5f2', rim:'#6f9fd6', note:'米国の IT 系を中心とした100社に連動する ETF'},
   {id:'DIA', kind:'stock', tab:'index', name:'ダウ平均',     sym:'DIA', col:'#b4d99c', rim:'#86b86a', note:'米国の代表的な30社(ダウ平均)に連動する ETF'},
   {id:'EWJ', kind:'stock', tab:'index', name:'日本株(MSCI)', sym:'EWJ', col:'#f7b7cf', rim:'#d98aa8', note:'日本の大きな会社に連動する ETF(日経平均に近い動き)'},
-  {id:'GLD', kind:'stock', tab:'index', name:'金(ゴールド)', sym:'GLD', col:'#f5d36b', rim:'#d9ae35', note:'金の値段に連動する ETF'}
+  {id:'GLD', kind:'stock', tab:'index', name:'金(ゴールド)', sym:'GLD', col:'#f5d36b', rim:'#d9ae35', note:'金の値段に連動する ETF'},
+  // 債券: 米国の 債券に 連動する ETF。y は 年の 利回りの 目安(このゲームの 設定。本物の 分配金とは ちがう)。
+  // もっていると 毎日 利息が 入る(BOND_X ばい)。長い 債券ほど 利息は 多めで、ねだんの 動きも 大きい
+  {id:'SHY', kind:'stock', tab:'bond', name:'米国債 1〜3年',  sym:'SHY', col:'#bfe6cf', rim:'#8cc4a3', note:'米国の 短い 国債(1〜3年)に 連動する ETF', y:.040},
+  {id:'IEF', kind:'stock', tab:'bond', name:'米国債 7〜10年', sym:'IEF', col:'#b9dcef', rim:'#86b8d6', note:'米国の 中くらいの 国債(7〜10年)に 連動する ETF', y:.042},
+  {id:'TLT', kind:'stock', tab:'bond', name:'米国債 20年〜',  sym:'TLT', col:'#c9c2ef', rim:'#9d93d6', note:'米国の 長い 国債(20年いじょう)に 連動する ETF', y:.046},
+  {id:'AGG', kind:'stock', tab:'bond', name:'米国 債券ぜんぶ', sym:'AGG', col:'#f2d0b0', rim:'#d6a77d', note:'米国の 国債や 会社の 債券を まとめた ETF', y:.043}
 ];
+const BOND_X = 2;   // 利息は 本物の 目安の 2ばい(ユーザーの 指示)。毎日 わりで 入る
 const AM = Object.fromEntries(A.map(a => [a.id, a]));
 const $ = id => document.getElementById(id);
 const isStock = id => AM[id]?.kind === 'stock';
@@ -500,6 +508,7 @@ function fill(id, side, q, p, lim){
     if (q*p > S.cash + 0.5) return 'ポヨが たりないみたい';
     const cost = Math.min(q*p, S.cash); q = cost / p; S.cash -= cost;
     const h = S.hold[id] || {q:0, cost:0}; h.q += q; h.cost += cost; S.hold[id] = h;
+    if (AM[id].y && !h.paid) h.paid = Date.now();   // 債券: 利息は つぎの 日から
   } else {
     const h = S.hold[id]; if (!h || h.q < q * 0.999999) return 'もっている ぶんより 多いよ';
     q = Math.min(q, h.q);
@@ -593,6 +602,24 @@ function checkMargin(){
   }
 }
 
+// --- 債券の 利息: 日が かわるたびに、もっている ぶん × 年利 × BOND_X ÷ 365 を ポヨで もらう ---
+// (本物の ETF の 分配金は 月1回。ここでは 毎日 わりで 入る。ページを ひらいていない 日の ぶんも、つぎに ひらいた ときに まとめて 入る)
+const midnight = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+function payInterest(){
+  if (!LIVE) return;
+  const now = Date.now(); let sum = 0;
+  for (const [id, h] of Object.entries(S.hold)){
+    if (!AM[id]?.y || !D.pts[id]) continue;
+    if (!h.paid){ h.paid = now; continue; }
+    const days = Math.round((midnight(now) - midnight(h.paid)) / DAY);
+    if (days < 1) continue;
+    const amt = h.q * price(id) * AM[id].y * BOND_X / 365 * days;
+    S.cash += amt; h.int = (h.int || 0) + amt; h.paid = now; sum += amt;
+    S.log.unshift({t: now, id, side: 'buy', q: h.q, p: amt / h.q, m: 'int', days}); S.log = S.log.slice(0, 50);
+  }
+  if (sum > 0){ save(); toast(`債券の 利息が 入りました! +${fy(sum)}`); }
+}
+
 // --- 時間の すすみ ---
 async function refresh(){
   try { D = await fetchLive(); apiErr = false; checkOrders(); checkMargin(); save(); }
@@ -617,6 +644,7 @@ function tick(){
     if (atEnd()) say('いちばん 新しい ねだんに 追いついたよ。');
   }
   if (sec % SLOW === 0) slowStuff();
+  if (sec % 60 === 0) payInterest();
   dogTick();
   if (--sayT <= 0) mood();
   render();
@@ -643,10 +671,13 @@ const spark = id => {
 };
 function renderMk(){
   $('tabs').hidden = !D.stocks;
-  $('tbC').setAttribute('aria-pressed', S.tab === 'crypto'); $('tbS').setAttribute('aria-pressed', S.tab === 'stock'); $('tbI').setAttribute('aria-pressed', S.tab === 'index');
-  $('tbS').hidden = !A.some(a => group(a.id) === 'stock' && D.pts[a.id]); $('tbI').hidden = !A.some(a => group(a.id) === 'index' && D.pts[a.id]);
+  for (const [b, t] of [['tbC','crypto'], ['tbS','stock'], ['tbI','index'], ['tbB','bond']]){
+    $(b).setAttribute('aria-pressed', S.tab === t);
+    if (t !== 'crypto') $(b).hidden = !A.some(a => group(a.id) === t && D.pts[a.id]);
+  }
   $('mkS').innerHTML = S.tab !== 'crypto' && D.stocks
     ? (D.open ? '<b>ひらいて います</b>(5分ごとに 更新)' : `<b>お休み中</b>${D.nextOpen ? `(つぎは ${mdhm(D.nextOpen)} から)` : ''}`)
+      + (S.tab === 'bond' ? `<br>もっていると 毎日 利息が 入ります(本物の 目安の ${BOND_X}ばい)` : '')
     : '';
   $('mk').innerHTML = shown().map(a => { const c = chg(a.id); return `<li><button data-id="${a.id}" aria-pressed="${a.id===S.sel}">${icon(a.id)}<span><span class="nm">${a.name}</span><span class="pr">${fp(price(a.id))} ポヨ</span></span><span class="ch ${cls(c)}">${arrow(c)} ${sg(c)}<br>${spark(a.id)}</span></button></li>`; }).join('');
 }
@@ -670,7 +701,8 @@ function render(){
   const id = S.sel, a = AM[id], p = price(id), c = chg(id), off = closed(id);
   renderMk(); renderInfo();
   $('selIc').innerHTML = icon(id); $('selNm').textContent = a.name;
-  $('selSym').textContent = a.sym + ' / ポヨ' + (isStock(id) ? ` ・ ${fusd(D.usd[id])}${off ? ' ・ お休み中' : ''}` : '') + (a.note ? ` ・ ${a.note}` : '');
+  $('selSym').textContent = a.sym + ' / ポヨ' + (isStock(id) ? ` ・ ${fusd(D.usd[id])}${off ? ' ・ お休み中' : ''}` : '') + (a.note ? ` ・ ${a.note}` : '')
+    + (a.y ? ` ・ 利息 年${(a.y * BOND_X * 100).toFixed(1)}%(目安 ${(a.y * 100).toFixed(1)}% の ${BOND_X}ばい)を 毎日 わりで` : '');
   $('selPr').textContent = fp(p) + ' ポヨ'; $('selCh').className = cls(c); $('selCh').textContent = `${arrow(c)} ${sg(c)}(${isStock(id) ? 'きのうの 終わりから' : '24時間'})`;
   // 板(ふんいき用)
   if (!book.length) slowStuff();
@@ -722,12 +754,12 @@ function render(){
     : '<p class="empty">しんようの とりひきは まだ ありません</p>');
   // もちもの
   const hs = Object.entries(S.hold).filter(([hid]) => AM[hid] && D.pts[hid]);
-  setHTML($('hold'), hs.length ? `<div class="scroll"><table class="stack"><thead><tr><th>銘柄</th><th>数</th><th>買ったときの平均</th><th>いま</th><th>そんとく</th><th></th></tr></thead><tbody>${hs.map(([hid,h]) => { const v=h.q*price(hid), d=v-h.cost, r=h.cost ? d/h.cost*100 : 0; return `<tr><td><span class="nmc">${icon(hid)}${AM[hid].name}</span></td><td>${fq(h.q)} ${AM[hid].sym}</td><td>${fp(h.cost/h.q)} ポヨ</td><td>${fp(price(hid))} ポヨ</td><td class="${cls(d)}">${d>=0?'+':'−'}${fy(Math.abs(d))}(${sg(r)})</td><td><button data-sell="${hid}">売る</button></td></tr>`; }).join('')}</tbody></table></div>`
+  setHTML($('hold'), hs.length ? `<div class="scroll"><table class="stack"><thead><tr><th>銘柄</th><th>数</th><th>買ったときの平均</th><th>いま</th><th>そんとく</th><th></th></tr></thead><tbody>${hs.map(([hid,h]) => { const v=h.q*price(hid), d=v-h.cost, r=h.cost ? d/h.cost*100 : 0; return `<tr><td><span class="nmc">${icon(hid)}${AM[hid].name}</span></td><td>${fq(h.q)} ${AM[hid].sym}</td><td>${fp(h.cost/h.q)} ポヨ</td><td>${fp(price(hid))} ポヨ</td><td class="${cls(d)}">${d>=0?'+':'−'}${fy(Math.abs(d))}(${sg(r)})${h.int ? `<br><small class="up">利息 +${fy(h.int)}</small>` : ''}</td><td><button data-sell="${hid}">売る</button></td></tr>`; }).join('')}</tbody></table></div>`
     : '<p class="empty">まだ なにも もっていません。気になる銘柄を 少し 買ってみよう。</p>');
   const os = S.orders.filter(o => AM[o.id]);
   setHTML($('ords'), os.length ? `<div class="scroll"><table><tbody>${os.map(o => `<tr><td><span class="nmc">${icon(o.id)}${AM[o.id].name}</span></td><td class="${o.side==='buy'?'up':'dn'}">${o.side==='buy'?'買い':'売り'} ${fq(o.q)} ${AM[o.id].sym}</td><td>${fp(o.p)} ポヨ</td><td><button data-cancel="${o.n}">とりけす</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">まっている 注文は ありません</p>');
   const ls = S.log.filter(l => AM[l.id]).slice(0, 8);
-  setHTML($('log'), ls.length ? `<div class="scroll"><table><tbody>${ls.map(l => `<tr><td><span class="nmc">${icon(l.id)}${AM[l.id].name}</span></td><td class="${l.side==='buy'?'up':'dn'}">${l.m === 'open' ? 'しんよう ' : l.m === 'close' ? 'しんよう けっさい ' : l.m === 'cut' ? 'ロスカット ' : ''}${l.side==='buy'?'買い':'売り'} ${fq(l.q)} ${AM[l.id].sym}</td><td>${fy(l.q*l.p)}</td><td style="color:var(--sub);font-size:13px">${mdh(l.t)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">まだ とりひきは ありません</p>');
+  setHTML($('log'), ls.length ? `<div class="scroll"><table><tbody>${ls.map(l => `<tr><td><span class="nmc">${icon(l.id)}${AM[l.id].name}</span></td><td class="${l.m === 'int' || l.side==='buy' ? 'up' : 'dn'}">${l.m === 'int' ? `利息(${l.days || 1}日ぶん)` : `${l.m === 'open' ? 'しんよう ' : l.m === 'close' ? 'しんよう けっさい ' : l.m === 'cut' ? 'ロスカット ' : ''}${l.side==='buy'?'買い':'売り'} ${fq(l.q)} ${AM[l.id].sym}`}</td><td>${fy(l.q*l.p)}</td><td style="color:var(--sub);font-size:13px">${mdh(l.t)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">まだ とりひきは ありません</p>');
   $('mCandle').setAttribute('aria-pressed', S.mode==='candle'); $('mLine').setAttribute('aria-pressed', S.mode==='line');
   const tk = tfKind(id), tf = tfOf(id);
   const tfh = TF[tk].map(x => `<button data-tf="${x.k}" aria-pressed="${x.k === tf.k}">${x.lab}</button>`).join('');
@@ -814,6 +846,7 @@ function bind(){
   $('tbC').onclick = () => { S.tab = 'crypto'; pick(shown()[0].id); };
   $('tbS').onclick = () => { S.tab = 'stock'; if (shown().length) pick(shown()[0].id); else S.tab = 'crypto'; };
   $('tbI').onclick = () => { S.tab = 'index'; if (shown().length) pick(shown()[0].id); else S.tab = 'crypto'; };
+  $('tbB').onclick = () => { S.tab = 'bond'; if (shown().length) pick(shown()[0].id); else S.tab = 'crypto'; };
   $('sBuy').onclick = () => { S.side='buy'; render(); };
   $('sSell').onclick = () => { S.side='sell'; render(); };
   $('tMkt').onclick = () => { S.type='mkt'; render(); };
@@ -904,6 +937,8 @@ const DOG_TIPS = [
   '「ねだんを 決める」で、ほしい ねだんに なるまで まつことも できるワン',
   'ナスダック100は、IT の 会社が 多く 入ってるワン',
   '長い目で 見ると、1日の 上がり下がりは 小さく 見えるワン',
+  '債券は もっているだけで 毎日 利息が 入るワン。長い 債券ほど 利息は 多いけど、ねだんの 動きも 大きいよ',
+  '金利が 上がると 債券の ねだんは 下がりやすく、金利が 下がると 上がりやすいワン',
   '売って もうけると、同じだけ キラキラが もらえるワン。そんを しても へらないよ'
 ];
 const DOG_CHAT = [
@@ -1434,7 +1469,7 @@ async function start(d){
   if (!shown().length) S.tab = 'crypto';
   if (group(S.sel) !== S.tab) S.sel = shown()[0].id;
   if (!LIVE && !(S.idx >= 0)) S.idx = startIdx();
-  checkOrders(); checkMargin();
+  checkOrders(); checkMargin(); payInterest();
   setLp(); bind(); dogInit(); render(); sayT = 6;
   if (API && !LIVE) say('本物の いまの ねだんが とれなかったので、ふりかえり 再生で あそぼう。');
   else if (LIVE) say(D.stocks ? '本物の ねだんを よみこんだよ。米国株の タブも 見てみてね。' : '本物の いまの ねだんを よみこんだよ。');
