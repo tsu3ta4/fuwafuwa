@@ -104,7 +104,96 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 #dlg .row{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .k{position:absolute;width:0;height:0;overflow:hidden}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px dashed var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--sub)}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+/* 犬(画面の下を歩いて、3分ごとに ひとこと) */
+.wrap{padding-bottom:110px}
+.pet{position:fixed;bottom:4px;left:16px;width:84px;height:74px;min-height:0;padding:0;background:transparent;border-radius:0;z-index:8;-webkit-tap-highlight-color:transparent}
+.pet svg,.wc svg,.wbig svg{display:block;overflow:visible}
+.pet svg{width:100%;height:100%}
+.pet.flip svg{transform:scaleX(-1)}
+.tail,.mv,.bd,.ball{transform-box:view-box}
+.tail{transform-origin:62px 46px;animation:wag .45s ease-in-out infinite alternate}
+.pet.sleep .tail{animation:none}
+.pet.walk .bd{animation:bob .3s ease-in-out infinite alternate}
+.pet.walk .lg1{animation:step .3s ease-in-out infinite alternate}
+.pet.walk .lg2{animation:step .3s ease-in-out infinite alternate-reverse}
+.pet.jump .mv{animation:jump .6s ease-out}
+.pet.fly .mv{animation:fly 2.6s ease-in-out}
+.pet.dance:not(.walk):not(.sleep) .bd{transform-origin:42px 70px;animation:dance .5s ease-in-out infinite alternate}
+.pet.play .ball{animation:hop .9s ease-out}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes bob{to{transform:translateY(-2px)}}
+@keyframes step{to{transform:translateY(-4px)}}
+@keyframes jump{40%{transform:translateY(-14px)}}
+@keyframes fly{30%,70%{transform:translateY(-28px)}}
+@keyframes dance{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes hop{30%{transform:translate(-6px,-26px)}60%{transform:translate(-10px,0)}80%{transform:translate(-12px,-6px)}}
+.spk{position:fixed;pointer-events:none;color:#ffc94d;font-size:16px;z-index:7;animation:spk 1.2s ease-out forwards}
+@keyframes spk{to{opacity:0;transform:translateY(-18px) scale(.6)}}
+.pb{position:fixed;bottom:84px;left:8px;width:max-content;max-width:min(330px,calc(100vw - 16px));background:var(--card);border:2px solid var(--line);border-radius:20px;padding:10px 14px;box-shadow:0 4px 0 var(--line);z-index:8;font-size:15px}
+.pb::after{content:"";position:absolute;bottom:-11px;left:var(--tx,40px);width:18px;height:18px;background:var(--card);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg) scaleY(.7);border-radius:0 0 4px 0}
+.pb.pink,.pb.pink::after{border-color:var(--up)}
+.pb b{display:block;font-size:13px;color:var(--sub)}
+.pb p{margin:2px 0 0}
+.pb form{display:flex;gap:6px;margin-top:8px}
+.pb input{flex:1;min-height:40px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px;font-weight:700}
+.pb form button,.pb .go{min-height:40px;background:var(--up);color:#fff}
+.pb .row{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}
+.pb .row button{min-height:32px;font-size:13px;padding:0 12px}
+/* とうしの かみさま */
+.pet.sage{width:100px;height:88px;bottom:10px}
+.pet.sage .mv{animation:float 3s ease-in-out infinite alternate}
+.pet.sage.down{animation:down 1.4s ease-out both}
+.pet.sage.up{animation:up 1.4s ease-in both}
+@keyframes float{to{transform:translateY(-4px)}}
+@keyframes down{from{transform:translateY(-70vh);opacity:0}to{transform:none;opacity:1}}
+@keyframes up{to{transform:translateY(-70vh);opacity:0}}
+.pb.sb{bottom:104px;border-color:#ffd98a;background:linear-gradient(var(--card),var(--card)) padding-box;max-width:min(380px,calc(100vw - 16px))}
+.pb.sb::after{border-color:#ffd98a}
+.pb.sb b{color:#c9962a}
+.pb .sq{font-weight:900;font-size:16px;margin-top:4px}
+.pb .sw{display:block;text-align:right;color:var(--sub);font-size:12px;margin-top:2px}
+.pb .sm{font-size:13px;color:var(--sub);margin-top:6px;background:var(--bg);border-radius:12px;padding:4px 10px}
+/* わんこの へや(犬たちが あそぶ) */
+.room{position:relative;height:230px;border-radius:20px;overflow:hidden;margin:4px 0 14px;background:linear-gradient(#fde9f1 0 46%,#f3d6bd 46% 100%);box-shadow:inset 0 -6px 0 #e9c4a6}
+.room::before{content:"";position:absolute;left:0;right:0;top:46%;height:6px;background:#f7c9d9}
+.room i{position:absolute;display:block}
+.room .win{left:22px;top:16px;width:86px;height:62px;border-radius:12px;background:linear-gradient(#bfe6fb,#e6f6ff);border:5px solid #fff;box-shadow:0 2px 0 #f0c9d8}
+.room .win::before,.room .win::after{content:"";position:absolute;background:#fff}
+.room .win::before{left:50%;top:0;bottom:0;width:4px;transform:translateX(-50%)}.room .win::after{top:50%;left:0;right:0;height:4px;transform:translateY(-50%)}
+.room .pic{left:46%;top:22px;width:48px;height:38px;border-radius:8px;background:#fff;border:4px solid #ffd166}
+.room .pic::after{content:"♥";position:absolute;inset:0;display:grid;place-items:center;color:#ff8fb3;font-size:18px}
+.room .rug{left:50%;bottom:14px;width:64%;height:58px;border-radius:50%;background:#ffc9dc;opacity:.75;transform:translateX(-50%)}
+.pet.rd{position:absolute;bottom:auto;z-index:1;pointer-events:none;transform-origin:50% 100%}
+.pet.rd .rs{width:100%;height:100%}
+.rtag{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font-size:11px;font-weight:900;background:var(--card);border-radius:999px;padding:0 8px;white-space:nowrap;box-shadow:0 2px 0 var(--line)}
+.pet.rd.flip .rtag{transform:translateX(-50%)}
+.pet.rd.sage{width:100px;height:88px}
+.pb.rbub{position:absolute;left:10px;top:10px;bottom:auto;max-width:calc(100% - 140px);z-index:400;font-size:14px}
+.pb.rbub::after{display:none}
+/* キラキラ・わんこの へや・ガチャ */
+.total button.kira{background:var(--card);border-radius:20px;padding:6px 16px;min-height:0;text-align:left;font-weight:500;box-shadow:inset 0 0 0 2px var(--acc)}
+.total button.kira b{font-size:22px}
+#wdlg{position:fixed;inset:0;background:rgba(60,30,60,.35);display:none;place-items:center;z-index:10;padding:16px}
+#wdlg.show{display:grid}
+.wcard{width:min(600px,100%);max-height:calc(100vh - 32px);overflow:auto;position:relative}
+.wcard h2{font-size:20px;margin:0 0 4px;padding-right:48px}
+.wx{position:absolute;top:10px;right:10px;min-height:40px;width:40px;padding:0}
+.wtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
+.wbig svg{width:126px;height:111px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:6px 0 14px}
+.wc{display:block;width:100%;background:var(--bg);border-radius:18px;padding:8px 6px;text-align:center;font-size:13px;line-height:1.35;font-weight:700;min-height:0}
+.wc svg{width:84px;height:74px;margin:0 auto 2px}
+.wc small{display:block;font-weight:500;color:var(--sub);font-size:12px}
+.wc[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--up)}
+.wc.no svg{filter:brightness(0) opacity(.16)}
+.wc.new{box-shadow:inset 0 0 0 3px var(--acc)}
+.st{color:#e0a82a;letter-spacing:-1px}
+.wbtn{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.wbtn button{flex:1;min-height:52px;background:var(--up);color:#fff;font-size:16px}
+.wbtn button:disabled{opacity:.4;cursor:default}
+.cap{width:110px;height:110px;margin:10px auto;display:block;animation:shake .15s 6 alternate}
+@keyframes shake{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}.pet *,.cap{animation:none!important}.spk{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -115,6 +204,7 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
     <div><small>ぜんぶの たから</small><b id="tAll">-</b></div>
     <div><small>手もちの ポヨ</small><b id="tCash">-</b></div>
     <div><small>はじめから</small><b id="tPl">-</b></div>
+    <button class="kira" id="tKiraB" aria-label="キラキラ・わんこの へやを ひらく"><small>キラキラ ・ わんこの へや</small><b id="tKira">0 キラ</b></button>
   </div>
 </header>
 
@@ -198,8 +288,15 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
   </div>
 </div>
 
+<button id="dog" class="pet" aria-label="わんこ(おすと ひとこと はなします)"></button>
+<div id="dogB" class="pb" hidden aria-live="polite"></div>
+<button id="gdog" class="pet" hidden aria-label="ガチャわんこ(おすと ガチャが ひらきます)"></button>
+<div id="gdogB" class="pb" hidden aria-live="polite"></div>
+<button id="sdog" class="pet sage" hidden aria-label="とうしの かみさま(おすと 格言を もう ひとつ)"></button>
+<div id="sdogB" class="pb sb" hidden aria-live="polite"></div>
+<div id="wdlg"><div class="card wcard" role="dialog" aria-modal="true" aria-labelledby="wT"><div id="wBody"></div></div></div>
 <div id="toast" role="status"></div>
-<div id="dlg"><div class="card"><p id="dlgT" style="margin:0;font-weight:700">さいしょから やりなおしますか?</p><p class="hint">ポヨが 10万に もどり、もちものと きろくが きえます。</p><div class="row"><button id="dNo">やめる</button><button id="dYes" style="background:var(--up);color:#fff">やりなおす</button></div></div></div>
+<div id="dlg"><div class="card"><p id="dlgT" style="margin:0;font-weight:700">さいしょから やりなおしますか?</p><p class="hint">ポヨが 10万に もどり、もちものと きろくが きえます。わんこと キラキラは のこります。</p><div class="row"><button id="dNo">やめる</button><button id="dYes" style="background:var(--up);color:#fff">やりなおす</button></div></div></div>
 
 <i class="k" id="kUp" style="color:var(--up)"></i><i class="k" id="kDn" style="color:var(--dn)"></i><i class="k" id="kSub" style="color:var(--sub)"></i><i class="k" id="kLine" style="color:var(--line)"></i><i class="k" id="kInk" style="color:var(--ink)"></i><i class="k" id="kCard" style="color:var(--card)"></i>
 
@@ -334,6 +431,7 @@ function candles(id){
 const dec = p => p < 10 ? 3 : p < 100 ? 2 : p < 1000 ? 1 : 0;
 const fp = p => p.toLocaleString('ja-JP', {minimumFractionDigits:dec(p), maximumFractionDigits:dec(p)});
 const fy = n => Math.round(n).toLocaleString('ja-JP') + ' ポヨ';
+const fk = n => Math.floor(n).toLocaleString('ja-JP') + ' キラ';
 const fq = q => q >= 100 ? q.toLocaleString('ja-JP', {maximumFractionDigits:2}) : q >= 1 ? q.toLocaleString('ja-JP', {maximumFractionDigits:4}) : q > 0 ? q.toPrecision(3).replace(/0+$/, '') : '0';
 const fusd = v => '$' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
 const sg = n => (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(2) + '%';
@@ -356,6 +454,7 @@ function say(t){ $('say').textContent=t; sayT=12; }
 
 // --- 売り買い(練習用のお金「ポヨ」。小さい数でも持てる) ---
 function fill(id, side, q, p, lim){
+  fill.kira = 0;
   if (side === 'buy'){
     if (q*p > S.cash + 0.5) return 'ポヨが たりないみたい';
     const cost = Math.min(q*p, S.cash); q = cost / p; S.cash -= cost;
@@ -364,6 +463,9 @@ function fill(id, side, q, p, lim){
     const h = S.hold[id]; if (!h || h.q < q * 0.999999) return 'もっている ぶんより 多いよ';
     q = Math.min(q, h.q);
     const avg = h.cost / h.q; h.q -= q; h.cost -= avg*q; S.cash += q*p;
+    // もうけた ぶんだけ キラキラが もらえる(そんを しても へらない)
+    const gain = Math.floor(q*p - avg*q);
+    if (gain >= 1){ dog.kira += gain; fill.kira = gain; dogSave(); }
     if (h.q <= 1e-12 || h.q * p < 0.01) delete S.hold[id];
   }
   S.log.unshift({t:nowTime(), id, side, q, p, lim:!!lim}); S.log = S.log.slice(0, 50);
@@ -378,7 +480,8 @@ function submit(){
     if (closed(id)) return toast('いまは 市場が お休み。「ねだんを 決める」で 注文を おいておけるよ');
     const p = price(id), err = fill(id, S.side, qtyFor(id, S.side, amt, p), p);
     if (err) return toast(err);
-    toast(`${AM[id].name}を ${fy(amt)}ぶん ${S.side==='buy'?'買いました':'売りました'}!`);
+    tradeTimes.push(Date.now());
+    toast(`${AM[id].name}を ${fy(amt)}ぶん ${S.side==='buy'?'買いました':'売りました'}!${fill.kira ? ` もうけた ぶん +${fk(fill.kira)}` : ''}`);
     say(S.side==='buy' ? 'やったね! これから どうなるか 見てみよう。' : 'おつかれさま。売ったら ポヨに もどるよ。');
   } else {
     const lp = +$('lp').value;
@@ -398,7 +501,7 @@ function checkOrders(){
     if ((o.side==='buy' && p <= o.p) || (o.side==='sell' && p >= o.p)){
       S.orders = S.orders.filter(x => x !== o);
       const err = fill(o.id, o.side, o.q, o.p, true);
-      toast(err ? `注文を とりけしました(${err})` : `まっていた注文が できました! ${AM[o.id].name} ${fq(o.q)} ${AM[o.id].sym}`);
+      toast(err ? `注文を とりけしました(${err})` : `まっていた注文が できました! ${AM[o.id].name} ${fq(o.q)} ${AM[o.id].sym}${fill.kira ? ` +${fk(fill.kira)}` : ''}`);
     }
   }
 }
@@ -427,6 +530,7 @@ function tick(){
     if (atEnd()) say('いちばん 新しい ねだんに 追いついたよ。');
   }
   if (sec % SLOW === 0) slowStuff();
+  dogTick();
   if (--sayT <= 0) mood();
   render();
 }
@@ -459,7 +563,7 @@ function renderMk(){
 function renderInfo(){
   const id = S.sel, cg = 'Price data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>';
   if (LIVE){
-    $('note').innerHTML = '<span class="mode real">本物の ねだん</span>本物の ねだん(数分 おくれ)です。売り買いは れんしゅう用の お金「ポヨ」(1ポヨ = 1円)で、本物の お金は うごきません。';
+    $('note').innerHTML = '<span class="mode real">本物の ねだん</span>本物の ねだん(数分 おくれ)です。売り買いは れんしゅう用の お金「ポヨ」で、本物の お金は うごきません。';
     $('src').innerHTML = isStock(id)
       ? `${D.day ? md(Date.parse(D.day + 'T12:00:00')) : ''} の 値動き・10分ごとの ろうそく ・ 1ドル = ${D.fx.toFixed(2)} ポヨ で 計算 ・ Stock data by <a href="https://finnhub.io" target="_blank" rel="noopener">Finnhub</a>${apiErr ? '(いま 更新 できません)' : ''}`
       : `7日間・3時間ごとの ろうそく ・ ${mdhm(D.t1)} の ねだん${apiErr ? '(いま 更新 できません)' : ''} ・ ${cg}`;
@@ -489,6 +593,7 @@ function render(){
   const tot = total(), pl = tot - START;
   $('tAll').textContent = fy(tot); $('tCash').textContent = fy(S.cash);
   $('tPl').className = cls(pl); $('tPl').textContent = (pl>=0?'+':'−') + fy(Math.abs(pl));
+  $('tKira').textContent = fk(dog.kira);
   // 注文フォーム
   const buy = S.side === 'buy', u = unit(), amt = Math.max(0, +$('am').value || 0);
   $('sBuy').classList.toggle('on', buy); $('sSell').classList.toggle('on', !buy);
@@ -612,6 +717,568 @@ function bind(){
   const mo = new MutationObserver(draw); mo.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
 }
 
+// --- 犬: 画面の下を歩いて、3分ごとに アドバイス。名前は 一度 つけたら 聞かない ---
+// アドバイスは ①その人の様子 ②市場の様子 ③豆知識 ④ゆるい声かけ。銘柄の すすめや 値動きの 予想は 言わない。
+// 見た目は LOOKS(犬の しゅるい)と ITEMS(つけるもの)の 表で きまる。表に 足せば ガチャにも 出る。
+const DOG_KEY = 'fuwafuwa-dog';
+const ADVICE_SEC = 180;  // 何秒ごとに 話すか
+const FIRST_SEC = 25;    // ページを ひらいてから はじめて 話すまで
+const SHOW_SEC = 14;     // 吹き出しを 出しておく 秒数
+// ガチャわんこ: ときどき やってきて、キラキラで ガチャが できる
+const GACHA_COST = 1000;   // 1回の キラ
+const GACHA_FIRST = 120;   // ページを ひらいてから はじめて 来るまで(秒)
+const GACHA_EVERY = 900;   // つぎに 来るまで(秒)
+const GACHA_STAY = 90;     // いる 時間(秒)
+const DUP_BACK = 200;      // かぶったら もどる キラ
+const RATE = {3: .1, 2: .3, 1: .6};  // ★の 出やすさ。10連は ★2いじょうが 1つ かならず 出る
+
+// 犬の しゅるい。start:true は はじめから いる犬。色・耳の形(drop たれ / up たち / fluff もこもこ)・もようで 描く
+const LOOKS = [
+  {id:'cream',  name:'クリーム',     star:1, start:true, body:'#f8e7cc', line:'#d9b98f', leg:'#f3dcb9', ear:'#c99a6b', muz:'#fff',    tail:'#e8c79c', ears:'drop'},
+  {id:'shiba',  name:'しば',         star:1, body:'#f2b27c', line:'#d18c55', leg:'#fff3e6', ear:'#e0955a', earIn:'#ffd9c2', muz:'#fff',    tail:'#f2b27c', ears:'up', curl:true},
+  {id:'choco',  name:'チョコ',       star:1, body:'#b5866a', line:'#86604b', leg:'#b5866a', ear:'#86604b', muz:'#e3c6b0', tail:'#b5866a', ears:'drop'},
+  {id:'kuro',   name:'くろしば',     star:2, body:'#5b4c58', line:'#3e323d', leg:'#f3e6d6', ear:'#4a3d48', earIn:'#f3c7d3', muz:'#f3e6d6', tail:'#5b4c58', ears:'up', curl:true, brow:'#f3d2a8'},
+  {id:'poodle', name:'トイプー',     star:2, body:'#f2cdb8', line:'#d6a58c', leg:'#f2cdb8', ear:'#e3b39b', muz:'#fbe3d6', tail:'#e3b39b', ears:'fluff'},
+  {id:'dalma',  name:'ダルメシアン', star:2, body:'#ffffff', line:'#c9c3cc', leg:'#ffffff', ear:'#4a3550', muz:'#fff',    tail:'#ffffff', ears:'drop', spots:'#4a3550'},
+  {id:'pome',   name:'わたあめ',     star:2, body:'#fffaf2', line:'#e6d9c8', leg:'#fffaf2', ear:'#fffaf2', earIn:'#ffd1dc', muz:'#fff',    tail:'#fffaf2', ears:'up', fluffy:true},
+  {id:'husky',  name:'ハスキー',     star:3, body:'#9aa6b8', line:'#6f7b8e', leg:'#f4f6fa', ear:'#7d899c', earIn:'#f4f6fa', muz:'#f4f6fa', tail:'#9aa6b8', ears:'up', mask:true, eye:'#2f86c4'},
+  {id:'yume',   name:'ゆめいろ',     star:3, body:'#f7d6ec', line:'#d9a8cb', leg:'#e6d4f7', ear:'#c9b4f2', muz:'#fff',    tail:'#bfe3f7', ears:'drop', spots:'#ffffff'},
+  {id:'gold',   name:'ゴールデン',   star:3, body:'#f5cf7a', line:'#d6a645', leg:'#f5cf7a', ear:'#e3b052', muz:'#fff3d6', tail:'#f5cf7a', ears:'drop', fluffy:true}
+];
+// 犬用の アイテム。slot(head あたま / face かお / neck くび / back せなか / toy おもちゃ)ごとに 1つ つけられる。fx は ちょっとした 効果
+const ITEMS = [
+  {id:'hat',     name:'むぎわらぼうし', star:1, slot:'head', fx:'ときどき ぴょんと はねる'},
+  {id:'ribbon',  name:'リボン',         star:1, slot:'head', fx:'吹き出しが ピンクに なる'},
+  {id:'scarf',   name:'スカーフ',       star:1, slot:'neck', fx:'歩くのが すこし はやく なる'},
+  {id:'glasses', name:'まるめがね',     star:2, slot:'face', fx:'豆知識を 多めに 話す'},
+  {id:'phones',  name:'ヘッドホン',     star:2, slot:'head', fx:'とまっているとき ゆらゆら おどる'},
+  {id:'ball',    name:'ボール',         star:2, slot:'toy',  fx:'おすと ボールで あそぶ'},
+  {id:'crown',   name:'おうかん',       star:3, slot:'head', fx:'歩いた あとに キラキラが のこる'},
+  {id:'wings',   name:'てんしの はね',  star:3, slot:'back', fx:'ときどき ふわっと 空を とぶ'}
+];
+const SLOT_NAME = {head:'あたま', face:'かお', neck:'くび', back:'せなか', toy:'おもちゃ'};
+const GDOG = {body:'#e6dcf7', line:'#b9a8db', leg:'#e6dcf7', ear:'#c9b4f2', earIn:'#fbe3f0', muz:'#fff', tail:'#c9b4f2', ears:'up'};
+const LM = Object.fromEntries(LOOKS.map(l => [l.id, l])), IM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const PRIZES = [...LOOKS.filter(l => !l.start).map(l => ({...l, k:'look'})), ...ITEMS.map(i => ({...i, k:'item'}))];
+
+const DOG_TIPS = [
+  'S&P500は、アメリカの 大きな会社 500社を まとめた 成績だワン',
+  'ETFは、たくさんの 会社を ひとまとめに 買える しくみだワン',
+  '円安に なると、ドルの ものは ポヨで 見ると 高く なるワン',
+  '金(ゴールド)は、こまったときに 買われやすいと 言われるワン',
+  '毎月 同じ 金額ずつ 買う「つみたて」と いう やりかたも あるワン',
+  'ろうそくの ピンクは 上がった 時間、水色は 下がった 時間だワン',
+  '「ねだんを 決める」で、ほしい ねだんに なるまで まつことも できるワン',
+  'ナスダック100は、IT の 会社が 多く 入ってるワン',
+  '長い目で 見ると、1日の 上がり下がりは 小さく 見えるワン',
+  '売って もうけると、同じだけ キラキラが もらえるワン。そんを しても へらないよ'
+];
+const DOG_CHAT = [
+  'お水 のんでるワン?',
+  'ちょっと 目を やすめてね',
+  'グラフは ずっと 見てなくても いいワン',
+  'のびーって してみよう!',
+  'れんしゅう だから、しっぱいしても だいじょうぶだワン'
+];
+
+// 犬の きろく(取引の きろくとは べつ。「さいしょから」でも のこる)
+function dogLoad(){
+  let d = {}; try { d = JSON.parse(localStorage.getItem(DOG_KEY)) || {}; } catch(e){}
+  const looks = (Array.isArray(d.looks) ? d.looks : []).filter(id => LM[id]);
+  for (const l of LOOKS) if (l.start && !looks.includes(l.id)) looks.push(l.id);
+  const items = (Array.isArray(d.items) ? d.items : []).filter(id => IM[id]);
+  const wear = {};
+  for (const [s, id] of Object.entries(d.wear || {})) if (IM[id]?.slot === s && items.includes(id)) wear[s] = id;
+  return {name: String(d.name || '').slice(0, 10), quiet: !!d.quiet, kira: Math.max(0, Math.floor(+d.kira || 0)),
+    looks, items, look: looks.includes(d.look) ? d.look : LOOKS.find(l => l.start).id, wear};
+}
+let dog = dogLoad();
+let dogX = 16, dogNext = FIRST_SEC, dogShow = 0, dogMove = 3, dogAsked = false, dogLast = '', tradeTimes = [];
+let gNext = GACHA_FIRST, gStay = 0, gHere = false, wView = '';
+const dogSaid = {};
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const dogSave = () => { try { localStorage.setItem(DOG_KEY, JSON.stringify(dog)); } catch(e){} };
+const dogName = () => dog.name || 'わんこ';
+const wearing = id => Object.values(dog.wear).includes(id);
+const stars = n => '★'.repeat(n);
+
+// 犬の絵(84×74)。L = 見た目、wear = {slot: アイテムの id}、o = {sleep, gacha}
+// 頭を大きく・体と足を みじかく(ちびキャラの 形)。目は 大きく 光を 2つ。口は ω。
+// o.sage: とうしの かみさま(白い 髪と まゆ毛・黒ぶち めがね・スーツと 赤い ネクタイ・光の 輪・雲)
+function dogSvg(L, wear = {}, o = {}){
+  const w = Object.values(wear), has = id => w.includes(id);
+  const leg = (x, c) => `<g class="lg ${c}"><rect x="${x}" y="57" width="9" height="12" rx="4.5" fill="${L.leg}" stroke="${L.line}" stroke-width="1.5"/><path d="M${x+3} 66.5v2M${x+6} 66.5v2" stroke="${L.line}" stroke-width="1" stroke-linecap="round"/></g>`;
+  const tail = L.curl
+    ? `<path class="tail" d="M63 48q12 -1 9 -12q-5 -6 -9 2" stroke="${L.tail}" stroke-width="7" fill="none" stroke-linecap="round"/>`
+    : `<path class="tail" d="M63 50q10 -3 11 -14" stroke="${L.tail}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  const fluffRim = L.fluffy ? `<g fill="${L.body}" stroke="${L.line}" stroke-width="2">${[0,36,72,108,144,180,216,252,288,324].map(a => `<circle cx="${(34 + 21.5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(30 + 18.5*Math.sin(a*Math.PI/180)).toFixed(1)}" r="5.5"/>`).join('')}</g>` : '';
+  const upEars = L.ears === 'up' ? `<path d="M15 23L13 5Q14 3 16 4L30 13z" fill="${L.ear}" stroke="${L.line}" stroke-width="2" stroke-linejoin="round"/><path d="M53 23L55 5Q54 3 52 4L38 13z" fill="${L.ear}" stroke="${L.line}" stroke-width="2" stroke-linejoin="round"/><path d="M17.5 18L16.5 9L25 13.5z" fill="${L.earIn}"/><path d="M50.5 18L51.5 9L43 13.5z" fill="${L.earIn}"/>` : '';
+  const overEars = L.ears === 'drop' ? `<path d="M17 17q-11 3 -9 21q8 3 12 -8z" fill="${L.ear}"/><path d="M51 17q11 3 9 21q-8 3 -12 -8z" fill="${L.ear}"/>`
+    : L.ears === 'fluff' ? `<g fill="${L.ear}"><circle cx="12" cy="27" r="7.5"/><circle cx="11.5" cy="38" r="7"/><circle cx="56" cy="27" r="7.5"/><circle cx="56.5" cy="38" r="7"/><circle cx="34" cy="11" r="8"/><circle cx="26" cy="13" r="6"/><circle cx="42" cy="13" r="6"/></g>` : '';
+  const tuft = L.ears === 'fluff' || L.fluffy ? '' : `<path d="M32 12.5q-2 -5 2.5 -6.5q-1 3 1.5 5" stroke="${L.line}" stroke-width="1.6" fill="${L.body}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const mask = L.mask ? `<path d="M13 33q21 24 42 0q-3 17 -21 18q-18 -1 -21 -18z" fill="${L.muz}"/><ellipse cx="26" cy="22.5" rx="3.2" ry="2" fill="${L.muz}"/><ellipse cx="42" cy="22.5" rx="3.2" ry="2" fill="${L.muz}"/>` : '';
+  const brow = L.brow ? `<ellipse cx="26" cy="23" rx="2.8" ry="1.8" fill="${L.brow}"/><ellipse cx="42" cy="23" rx="2.8" ry="1.8" fill="${L.brow}"/>` : '';
+  const spotsB = L.spots ? `<g fill="${L.spots}"><circle cx="55" cy="50" r="3.2"/><circle cx="44" cy="60" r="2.3"/><circle cx="61" cy="58" r="2.2"/></g>` : '';
+  const spotsH = L.spots ? `<circle cx="47" cy="20" r="2.4" fill="${L.spots}"/>` : '';
+  const ec = L.eye || '#3a2a3f';
+  const eye = x => `<ellipse cx="${x}" cy="30" rx="3.7" ry="4.3" fill="${ec}"/><circle cx="${x-1.2}" cy="28.4" r="1.5" fill="#fff"/><circle cx="${x+1.3}" cy="31.8" r=".75" fill="#fff"/>`;
+  const eyes = o.sleep
+    ? '<path d="M22.5 30q3.5 3 7 0M38.5 30q3.5 3 7 0" stroke="#3a2a3f" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
+    : eye(26) + eye(42);
+  const neck = o.sage ? '' : has('scarf')
+    ? '<path d="M20 46q14 8 28 0l1 4q-15 8 -30 0z" fill="#3aa6dd"/><path d="M41 50l6 9l-5 1l-3 -8z" fill="#3aa6dd"/>'
+    : '<path d="M21 47q13 6 26 0" stroke="#ff8fb3" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="34" cy="50.5" r="2.7" fill="#ffd166" stroke="#e0a82a" stroke-width=".8"/>';
+  const head = has('hat') ? '<path d="M22 14q0 -13 12 -13q12 0 12 13z" fill="#f2d27a" stroke="#d6b24e" stroke-width="1.5"/><ellipse cx="34" cy="14" rx="22" ry="4.8" fill="#f2d27a" stroke="#d6b24e" stroke-width="1.5"/><path d="M22.5 10.5h23" stroke="#ff8fb3" stroke-width="3"/>'
+    : has('ribbon') ? '<g transform="translate(48 13) rotate(15)"><path d="M0 0l-9 -6v12zM0 0l9 -6v12z" fill="#ff8fb3" stroke="#e46f98" stroke-width="1.2" stroke-linejoin="round"/><circle r="2.8" fill="#ffb3c8" stroke="#e46f98" stroke-width="1.2"/></g>'
+    : has('phones') ? '<path d="M11 32q0 -27 23 -27q23 0 23 27" stroke="#7f83d6" stroke-width="3.5" fill="none"/><rect x="6" y="26" width="9" height="13" rx="4.5" fill="#a5a8f0"/><rect x="53" y="26" width="9" height="13" rx="4.5" fill="#a5a8f0"/>'
+    : has('crown') ? '<path d="M24 13l2 -10l5 6l3 -8l3 8l5 -6l2 10z" fill="#ffd166" stroke="#e0a82a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="34" cy="9" r="1.6" fill="#ff8fb3"/>' : '';
+  const glasses = has('glasses') ? '<g fill="none" stroke="#3a2a3f" stroke-width="1.6"><circle cx="26" cy="30" r="5.8"/><circle cx="42" cy="30" r="5.8"/><path d="M31.8 30h4.4"/></g>' : '';
+  const wings = has('wings') ? '<g fill="#fff" stroke="#c9b4f2" stroke-width="1.5" stroke-linejoin="round"><path d="M54 46q2 -24 24 -25q-3 7 -8 9q7 0 10 -2q-5 14 -26 18z"/><path d="M62 38q6 -3 10 -3M60 43q7 -2 12 -2" fill="none" stroke-linecap="round"/></g>' : '';
+  const ball = has('ball') ? '<g class="ball"><circle cx="11" cy="65" r="6" fill="#ff8fb3"/><path d="M5 65h12M11 59v12" stroke="#fff" stroke-width="1.5"/></g>' : '';
+  const machine = o.gacha ? '<g transform="translate(52 22) scale(.95)"><rect x="0" y="15" width="22" height="14" rx="4" fill="#ff8fb3" stroke="#e46f98" stroke-width="1.5"/><circle cx="11" cy="11" r="11" fill="#eef7ff" stroke="#9fc5f2" stroke-width="2"/><circle cx="7" cy="10" r="3" fill="#ffd166"/><circle cx="14.5" cy="7" r="3" fill="#a8dc8a"/><circle cx="14" cy="14" r="3" fill="#f5a3a3"/><circle cx="11" cy="22" r="2.5" fill="#fff"/></g>' : '';
+  const sageBack = o.sage ? '<circle cx="40" cy="38" r="34" fill="#ffe9a8" opacity=".45"/><circle cx="40" cy="38" r="26" fill="#fff4cc" opacity=".6"/><ellipse class="halo" cx="34" cy="4.5" rx="13" ry="3.4" fill="none" stroke="#ffc94d" stroke-width="3"/>' : '';
+  const suit = o.sage ? '<ellipse cx="48" cy="54" rx="19" ry="12.5" fill="#3d4b6e" stroke="#2c3854" stroke-width="2"/><path d="M28 46l7 12l7 -12z" fill="#fff"/><path d="M33.6 48.5h2.8l1.4 7.5l-2.8 3.4l-2.8 -3.4z" fill="#e0475b"/>'
+    + '<g fill="#fff" stroke="#e3ddef" stroke-width="1.5"><rect x="22" y="64" width="52" height="9" rx="4.5"/><circle cx="28" cy="66" r="6.5"/><circle cx="40" cy="64" r="8.5"/><circle cx="54" cy="64.5" r="8"/><circle cx="66" cy="66.5" r="6"/></g>' : '';
+  const sageFace = o.sage ? '<g fill="#fff" stroke="#d6cfc5" stroke-width="1.2" stroke-linejoin="round"><path d="M13 22q-7 -3 -5 -10q4 2 6 4q0 -6 4 -7q1 5 3 8z"/><path d="M55 22q7 -3 5 -10q-4 2 -6 4q0 -6 -4 -7q-1 5 -3 8z"/></g><path d="M23 13.5q11 -6 22 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + '<g stroke-linecap="round" fill="none"><path d="M18.5 22.5q7 -5.5 13.5 -1.5M49.5 22.5q-7 -5.5 -13.5 -1.5" stroke="#c9bfb3" stroke-width="4.6"/><path d="M18.5 22.5q7 -5.5 13.5 -1.5M49.5 22.5q-7 -5.5 -13.5 -1.5" stroke="#fff" stroke-width="3"/></g>'
+    + '<g fill="#fff" fill-opacity=".18" stroke="#2b2228" stroke-width="2.4"><rect x="18.5" y="24.5" width="15" height="11.5" rx="4.5"/><rect x="34.5" y="24.5" width="15" height="11.5" rx="4.5"/></g><path d="M33.5 29.5h1" stroke="#2b2228" stroke-width="2.4"/>' : '';
+  return `<svg viewBox="0 0 84 74" aria-hidden="true"><g class="mv">${sageBack}<ellipse cx="44" cy="70" rx="24" ry="2.6" fill="#4a3550" opacity=".08"/><g class="bd">${wings}${tail}
+    ${leg(29,'lg1')}${leg(38,'lg2')}${leg(49,'lg2')}${leg(58,'lg1')}
+    <ellipse cx="48" cy="54" rx="19" ry="12.5" fill="${L.body}" stroke="${L.line}" stroke-width="2"/>${spotsB}${machine}${suit}
+    ${fluffRim}${upEars}<ellipse cx="34" cy="30" rx="22" ry="19" fill="${L.body}" stroke="${L.fluffy ? 'none' : L.line}" stroke-width="2"/>
+    <ellipse cx="27" cy="20" rx="8" ry="4.5" fill="#fff" opacity=".28" transform="rotate(-18 27 20)"/>${tuft}${mask}${overEars}
+    <ellipse cx="34" cy="38" rx="7.5" ry="5.3" fill="${L.muz}"/>
+    <ellipse cx="34" cy="35.4" rx="2.7" ry="1.9" fill="#3a2a3f"/>
+    ${o.sleep ? '' : '<path d="M32.7 39.6q1.3 3.6 2.6 0z" fill="#ff8fb3"/>'}
+    <path d="M30 38.4q2 2.4 4 0q2 2.4 4 0" stroke="#3a2a3f" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="18.5" cy="36.5" rx="4.2" ry="2.7" fill="#ff9fbd" opacity=".7"/><ellipse cx="49.5" cy="36.5" rx="4.2" ry="2.7" fill="#ff9fbd" opacity=".7"/>
+    ${eyes}${brow}${spotsH}${glasses}${sageFace}${neck}${head}
+  </g>${ball}</g>${o.sleep ? '<text x="58" y="12" font-size="12" font-weight="900" fill="#8a7390" font-family="sans-serif">z z</text>' : ''}</svg>`;
+}
+const myDogSvg = (o = {}) => dogSvg(LM[dog.look], dog.wear, o);
+
+const dogMaxX = () => Math.max(8, innerWidth - 92);
+function dogDraw(){
+  const el = $('dog'); el.innerHTML = myDogSvg({sleep: dog.quiet});
+  el.classList.toggle('sleep', dog.quiet); el.classList.toggle('dance', wearing('phones'));
+  el.setAttribute('aria-label', dog.quiet ? `${dogName()}(おやすみ中。おすと おきます)` : `${dogName()}(おすと ひとこと はなします)`);
+  if ($('tKira')) $('tKira').textContent = fk(dog.kira);
+}
+// 歩いている とちゅうで 止める(いまの 場所に とめる)
+function petStop(el){
+  const x = el.getBoundingClientRect().left;
+  el.style.transition = 'none'; el.style.left = x + 'px'; el.classList.remove('walk'); return x;
+}
+function petWalk(el, from, to, speed, done){
+  const dur = Math.abs(to - from) / speed;
+  el.classList.toggle('flip', to > from); el.classList.add('walk');
+  el.style.transition = `left ${dur}s linear`; void el.offsetWidth; el.style.left = to + 'px';
+  clearTimeout(el.t); el.t = setTimeout(() => { el.classList.remove('walk'); done?.(); }, dur * 1000);
+  return dur;
+}
+const dogStop = () => { dogX = petStop($('dog')); clearInterval(dogStop.spk); };
+function dogWalk(){
+  dogMove = 4 + Math.floor(Math.random() * 5);
+  if (still.matches || Math.random() < .35) return dogIdle();   // ときどき すわって まつ
+  const to = 8 + Math.random() * (dogMaxX() - 8);
+  if (Math.abs(to - dogX) < 40) return;
+  const dur = petWalk($('dog'), dogX, to, wearing('scarf') ? 72 : 45, () => clearInterval(dogStop.spk));
+  dogX = to; dogMove += Math.ceil(dur);
+  clearInterval(dogStop.spk);
+  if (wearing('crown')) dogStop.spk = setInterval(sparkle, 260);
+}
+// とまっているときの ちょっとした 動き(アイテムの 効果)
+function dogIdle(){
+  const el = $('dog'), r = Math.random();
+  const once = (c, ms) => { el.classList.add(c); setTimeout(() => el.classList.remove(c), ms); };
+  if (wearing('wings') && r < .3) once('fly', 2600);
+  else if (wearing('hat') && r < .5) once('jump', 600);
+}
+function sparkle(){
+  const r = $('dog').getBoundingClientRect(), s = document.createElement('span');
+  s.className = 'spk'; s.textContent = '✦'; s.setAttribute('aria-hidden', 'true');
+  s.style.left = (r.left + 20 + Math.random() * 44) + 'px'; s.style.top = (r.bottom - 18 - Math.random() * 14) + 'px';
+  document.body.append(s); setTimeout(() => s.remove(), 1300);
+}
+// 吹き出し。文は textContent で入れる(名前は 入力された 文字なので)
+function bubble(b, who, text, extra, buttons){
+  b.innerHTML = `<b></b><p></p>${extra}<div class="row">${buttons}</div>`;
+  b.querySelector('b').textContent = who; b.querySelector('p').textContent = text; b.hidden = false;
+}
+function placeBubble(b, cx){
+  if (b.hidden) return;
+  const w = b.offsetWidth, left = Math.min(Math.max(8, cx - 40), innerWidth - w - 8);
+  b.style.left = left + 'px'; b.style.setProperty('--tx', Math.min(Math.max(20, cx - left), w - 20) + 'px');
+}
+function dogBubble(text, extra = '', buttons = '<button type="button" data-dog="quiet">しずかにする</button><button type="button" data-dog="close">とじる</button>'){
+  const b = $('dogB'); bubble(b, dogName(), text, extra, buttons);
+  b.classList.toggle('pink', wearing('ribbon')); placeBubble(b, dogX + 34);
+}
+function dogHide(){ $('dogB').hidden = true; dogShow = 0; }
+function dogAskName(){
+  dogBubble('ねえねえ、ぼくに なまえを つけてほしいワン!',
+    '<form id="dogF"><input id="dogIn" maxlength="10" placeholder="なまえ" autocomplete="off" aria-label="わんこの なまえ"><button>きめた</button></form>',
+    '<button type="button" data-dog="later">あとで</button>');
+  dogShow = Infinity;
+}
+function dogTalk(){
+  dogStop(); dogNext = ADVICE_SEC;
+  if (!dog.name && !dogAsked){ dogAsked = true; return dogAskName(); }
+  dogBubble(dogAdvice()); dogShow = SHOW_SEC;
+}
+function dogTick(){
+  gTick(); sTick();
+  if (dogShow > 0){ if (--dogShow <= 0) dogHide(); return; }
+  if (dog.quiet) return;
+  if (--dogNext <= 0){ if (gHere || sHere || wView) dogNext = 15; else return dogTalk(); }   // ガチャわんこ・かみさまが いる間、へやを ひらいている間は まつ
+  if (--dogMove <= 0) dogWalk();
+}
+// なにを 話すか: その人の様子(同じ話は 15分 あける)→ なければ 市場・豆知識・ゆるい声かけ
+function dogAdvice(){
+  const now = Date.now(), tot = total();
+  tradeTimes = tradeTimes.filter(t => now - t < 10 * 60e3);
+  const hs = Object.entries(S.hold).filter(([id]) => AM[id] && D.pts[id])
+    .map(([id, h]) => ({id, v: h.q * price(id), r: h.cost ? (h.q * price(id) / h.cost - 1) * 100 : 0}));
+  const sit = [];
+  if (!hs.length && !S.log.length) sit.push(['first', 'まずは 1000ポヨくらいで 買ってみよう! 右の「何ポヨ ぶん?」に 入れるワン']);
+  const big = [...hs].sort((a, b) => b.v - a.v)[0];
+  if (big && big.v > tot * 0.5) sit.push(['one:' + big.id, `${AM[big.id].name}に たからの はんぶん いじょうが 入ってるワン。「たまごは ひとつの カゴに もるな」って いうよ。いくつかに わけてみる?`]);
+  if (hs.length && S.cash < tot * 0.05) sit.push(['cash', 'ポヨを すこし のこしておくと、下がったときに 買えるワン']);
+  const lo = hs.filter(h => h.r <= -5).sort((a, b) => a.r - b.r)[0];
+  if (lo) sit.push(['lo:' + lo.id, `${AM[lo.id].name}は 買ったときより ${Math.abs(lo.r).toFixed(0)}% 下がってるワン。あわてて 売らなくて だいじょうぶ。なんで 買ったか 思い出してみよう`]);
+  const hi = hs.filter(h => h.r >= 5).sort((a, b) => b.r - a.r)[0];
+  if (hi) sit.push(['hi:' + hi.id, `${AM[hi.id].name}は 買ったときより ${hi.r.toFixed(0)}% 上がってるワン! すこしだけ 売って、もうけを とっておく 手も あるよ`]);
+  if (tradeTimes.length >= 5) sit.push(['many', '10分で たくさん 売り買いしたワン。ちょっと ひとやすみ。見ているだけの 時間も だいじだよ']);
+  const o = S.orders.find(o => AM[o.id]);
+  if (o) sit.push(['ord:' + o.n, `${AM[o.id].name}の「${fp(o.p)} ポヨで ${o.side === 'buy' ? '買う' : '売る'}」注文、まだ まってるワン`]);
+  for (const [k, t] of sit) if (!(now - (dogSaid[k] || 0) < 15 * 60e3)) { dogSaid[k] = now; return dogLast = t; }
+
+  const mk = [], c = chg(S.sel);
+  if (LIVE && D.stocks && !D.open && D.nextOpen) mk.push(`米国株は いま お休み。つぎは ${mdhm(D.nextOpen)} から ひらくワン`);
+  if (LIVE && D.stocks && D.open) mk.push('米国株の 市場が ひらいてるワン。5分ごとに ねだんが かわるよ');
+  if (Math.abs(c) >= 5 && !closed(S.sel)) mk.push(`${AM[S.sel].name}は ${isStock(S.sel) ? 'きのうの 終わりから' : 'この24時間で'} ${sg(c)}。大きく 動いてるワン。こういう日も あるよ`);
+  if (!isStock(S.sel)) mk.push('仮想通貨は 土日も 夜も 動いてるワン');
+  const r = Math.random(), tip = wearing('glasses') ? .92 : .8;   // まるめがねで 豆知識が ふえる
+  const pool = (r < .35 && mk.length ? mk : r < tip ? DOG_TIPS : DOG_CHAT).filter(t => t !== dogLast);
+  return dogLast = pool[Math.floor(Math.random() * pool.length)] || DOG_CHAT[0];
+}
+
+// --- ガチャわんこ ---
+function gTick(){
+  if (gHere){ if (!$('wdlg').classList.contains('show') && --gStay <= 0) gLeave(); return; }
+  if (--gNext <= 0){ if (sHere) gNext = 30; else gCome(); }
+}
+function gCome(){
+  const el = $('gdog'), to = Math.max(8, innerWidth - 110);
+  gHere = true; gStay = GACHA_STAY; gNext = GACHA_EVERY;
+  el.innerHTML = dogSvg(GDOG, {}, {gacha: true}); el.hidden = false;
+  el.style.transition = 'none'; el.style.left = innerWidth + 'px'; void el.offsetWidth;
+  petWalk(el, innerWidth, to, still.matches ? 1e6 : 70, () => {
+    const can = dog.kira >= GACHA_COST, b = $('gdogB');
+    bubble(b, 'ガチャわんこ', can ? `ガチャわんこ だワン! キラキラ ${GACHA_COST}で ガチャが できるよ。犬や アイテムが 当たるワン`
+      : `ガチャわんこ だワン! キラキラが ${GACHA_COST} たまったら ガチャが できるよ。売って もうけると たまるワン`,
+      '', `<button type="button" class="go" data-g="open">ガチャを 見る</button><button type="button" data-g="bye">またね</button>`);
+    placeBubble(b, to + 34);
+  });
+}
+function gLeave(){
+  const el = $('gdog'); $('gdogB').hidden = true; gHere = false; gNext = GACHA_EVERY;
+  const x = petStop(el);
+  petWalk(el, x, innerWidth + 20, still.matches ? 1e6 : 90, () => { el.hidden = true; });
+}
+function roll(minStar){
+  const r = Math.random();
+  let star = r < RATE[3] ? 3 : r < RATE[3] + RATE[2] ? 2 : 1;
+  if (star < minStar) star = minStar;
+  const pool = PRIZES.filter(p => p.star === star);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function pull(n){
+  const cost = n * GACHA_COST;
+  if (dog.kira < cost) return toast('キラキラが たりないワン');
+  dog.kira -= cost;
+  const res = [];
+  for (let i = 0; i < n; i++){
+    const p = roll(n >= 10 && i === n - 1 && !res.some(x => x.p.star >= 2) ? 2 : 1);
+    const list = p.k === 'look' ? dog.looks : dog.items, dup = list.includes(p.id);
+    if (dup) dog.kira += DUP_BACK; else list.push(p.id);
+    res.push({p, dup});
+  }
+  dogSave(); render();
+  wOpen('gacha', res);
+}
+const prizeSvg = p => p.k === 'look' ? dogSvg(p, {}) : dogSvg(LM[dog.look], {[p.slot]: p.id});
+const capSvg = '<svg class="cap" viewBox="0 0 60 60" aria-hidden="true"><path d="M8 30a22 22 0 0 1 44 0z" fill="#ff8fb3"/><path d="M8 30a22 22 0 0 0 44 0z" fill="#fff" stroke="#f6d9e4" stroke-width="2"/><path d="M8 30h44" stroke="#e46f98" stroke-width="2.5"/><circle cx="22" cy="18" r="4" fill="#fff" opacity=".6"/></svg>';
+
+// --- わんこの へや(きせかえ・ずかん)と ガチャの まど ---
+function wOpen(view, res){
+  wView = view; const box = $('wBody');
+  const head = (t, sub) => `<button class="wx" data-w="close" aria-label="とじる">×</button><h2 id="wT">${t}</h2><p class="hint" style="margin:0">${sub}</p>`;
+  if (view === 'gacha'){
+    const can1 = dog.kira >= GACHA_COST, can10 = dog.kira >= GACHA_COST * 10;
+    box.innerHTML = head('ガチャわんこの ガチャ', `1回 ${fk(GACHA_COST)}。★1 ${RATE[1]*100}% ・ ★2 ${RATE[2]*100}% ・ ★3 ${RATE[3]*100}%。10連は ★2いじょうが 1つ かならず 出ます。かぶったら ${fk(DUP_BACK)} もどります。`)
+      + `<div class="wtop"><span class="wbig">${dogSvg(GDOG, {}, {gacha: true})}</span><div><small style="color:var(--sub)">もっている キラキラ</small><div style="font-size:24px;font-weight:900">${fk(dog.kira)}</div></div></div>`
+      + `<div class="wbtn"><button data-w="p1" ${can1 ? '' : 'disabled'}>1回 ひく(${fk(GACHA_COST)})</button><button data-w="p10" ${can10 ? '' : 'disabled'}>10連(${fk(GACHA_COST * 10)})</button></div>`
+      + (can1 ? '' : '<p class="hint">キラキラは、売って もうけた ぶんと 同じだけ もらえます。そんを しても へりません。</p>')
+      + `<div id="wRes">${res ? capSvg : ''}</div><div class="wbtn" style="justify-content:flex-end"><button data-w="room" style="flex:none;background:var(--line);color:var(--ink)">わんこの へやへ</button></div>`;
+    if (res){
+      const show = () => { const el = $('wRes'); if (!el || wView !== 'gacha') return;
+        el.innerHTML = `<div class="wgrid">${res.map(({p, dup}) => `<div class="wc ${dup ? '' : 'new'}">${prizeSvg(p)}<span class="st">${stars(p.star)}</span><br>${p.name}<small>${dup ? `かぶり(+${fk(DUP_BACK)})` : 'NEW!'} ・ ${p.k === 'look' ? 'わんこ' : SLOT_NAME[p.slot]}</small></div>`).join('')}</div>`
+          + (res.some(x => !x.dup) ? '<p class="hint">「わんこの へや」で つれていく 犬や つけるものを かえられます。</p>' : ''); };
+      still.matches ? show() : setTimeout(show, 950);
+    }
+  } else {
+    const min = Math.ceil(gNext / 60);
+    const got = dog.looks.length + dog.items.length, all = LOOKS.length + ITEMS.length;
+    box.innerHTML = head(`${dogName()}の へや・ずかん`, `キラキラは、売って もうけた ぶんと 同じだけ もらえます(そんを しても へりません)。${gHere ? 'いま ガチャわんこが 来ています!' : `ガチャわんこは ときどき 来ます(つぎは あと 約${min}分)。`}`)
+      + `<div class="wtop"><div><small style="color:var(--sub)">もっている キラキラ</small><div style="font-size:22px;font-weight:900">${fk(dog.kira)}</div></div><div><small style="color:var(--sub)">ずかん</small><div style="font-size:22px;font-weight:900">${got} / ${all}</div></div>${gHere ? '<button data-w="gacha" style="background:var(--up);color:#fff">ガチャを ひく</button>' : ''}</div>`
+      + `<div class="room" id="room" aria-label="わんこたちが あそんでいる へや"><i class="win"></i><i class="pic"></i><i class="rug"></i></div>`
+      + `<h2>わんこ ずかん(${dog.looks.length}/${LOOKS.length})</h2><p class="hint" style="margin:0">おすと その 犬が いっしょに 画面を 歩きます。</p><div class="wgrid">${LOOKS.map(l => dog.looks.includes(l.id)
+          ? `<button class="wc" data-look="${l.id}" aria-pressed="${l.id === dog.look}">${dogSvg(l, {})}<span class="st">${stars(l.star)}</span><br>${l.name}<small>${LOOK_DESC[l.id] || ''}</small><small><b>${l.id === dog.look ? 'いっしょに いる' : 'えらぶ'}</b></small></button>`
+          : `<div class="wc no">${dogSvg(l, {})}<span class="st">${stars(l.star)}</span><br>?<small>まだ あえていない。ガチャで 当たる</small></div>`).join('')}</div>`
+      + `<h2>アイテム ずかん(${dog.items.length}/${ITEMS.length})</h2><p class="hint" style="margin:0">おすと つけたり はずしたり できます(${Object.values(SLOT_NAME).join('・')} に 1つずつ)。</p><div class="wgrid">${ITEMS.map(i => dog.items.includes(i.id)
+          ? `<button class="wc" data-item="${i.id}" aria-pressed="${wearing(i.id)}">${dogSvg(LM[dog.look], {[i.slot]: i.id})}<span class="st">${stars(i.star)}</span><br>${i.name}<small>${ITEM_DESC[i.id] || ''} ${SLOT_NAME[i.slot]} ・ ${i.fx}</small><small><b>${wearing(i.id) ? 'つけている' : 'つける'}</b></small></button>`
+          : `<div class="wc no">${dogSvg(LM[dog.look], {[i.slot]: i.id})}<span class="st">${stars(i.star)}</span><br>?<small>${SLOT_NAME[i.slot]} ・ ガチャで 当たる</small></div>`).join('')}</div>`;
+  }
+  if (view === 'room') requestAnimationFrame(roomStart); else roomStop();
+  const d = $('wdlg'), first = !d.classList.contains('show');
+  d.classList.add('show');
+  if (first) (box.querySelector('[data-w=p1]:not([disabled])') || box.querySelector('.wx')).focus();
+}
+function wClose(){ $('wdlg').classList.remove('show'); wView = ''; roomStop(); }
+
+// --- とうしの かみさま: ときどき 雲に のって あらわれ、投資の 格言を 言う ---
+// 見た目は バフェット 風の かみさま。本人を なのらず、格言には 言った人の 名前を そえる。
+const SAGE_FIRST = 360;   // ページを ひらいてから はじめて 来るまで(秒)
+const SAGE_EVERY = 1200;  // つぎに 来るまで(秒)
+const SAGE_STAY = 30;     // いる 時間(秒)
+const SAGE_MAIN = .6;     // バフェットの 格言を 出す わりあい
+const SAGE = {body:'#efe6da', line:'#cdbfae', leg:'#efe6da', ear:'#ddd3c8', muz:'#fff', tail:'#e5dccf', ears:'drop'};
+const WB = 'ウォーレン・バフェット';
+// q: 格言(やさしい 日本語に した もの)、who: 言った人、m: いみ
+const QUOTES = [
+  {who:WB, q:'ルール1: お金を なくさないこと。ルール2: ルール1を わすれないこと。', m:'まずは 大きな そんを しないのが いちばん だいじ。'},
+  {who:WB, q:'みんなが よくばりな ときは こわがり、みんなが こわがっている ときは よくばりに なれ。', m:'まわりの ふんいきに ながされないで。'},
+  {who:WB, q:'ねだんは はらうもの。ねうちは 手に 入れるもの。', m:'高いか 安いかより、ほんとうの ねうちを 見よう。'},
+  {who:WB, q:'わたしたちの すきな もちつづける 期間は「ずっと」だ。', m:'いい ものは 長く もつと 力を はっきする。'},
+  {who:WB, q:'10年 もつ つもりが ないなら、10分でも もとうと 思わないこと。', m:'買う前に、長く もちたいか 考えよう。'},
+  {who:WB, q:'ふつうの 会社を すごく 安く 買うより、すばらしい 会社を ふつうの ねだんで 買うほうが ずっと いい。', m:'安さだけで えらばないで。'},
+  {who:WB, q:'リスクは、じぶんが なにを しているか わからない ことから 生まれる。', m:'わからない ものには 手を 出さない。'},
+  {who:WB, q:'しおが ひいた とき はじめて、だれが はだかで およいでいたかが わかる。', m:'うまく いっている ときは、むりを している人も 目立たない。'},
+  {who:WB, q:'きょう だれかが こかげで やすめるのは、ずっと むかし だれかが 木を うえたから。', m:'いまの コツコツが、ずっと 先の じぶんを たすける。'},
+  {who:WB, q:'人生は 雪だるまの ようなもの。だいじなのは、しめった 雪と とても 長い 坂を 見つけること。', m:'少しずつ ふえる ものは、時間を かけるほど 大きく なる。'},
+  {who:WB, q:'試合に 勝つのは、グラウンドに 集中する 人。スコアボードばかり 見ている 人では ない。', m:'ねだんの 数字ばかり 見すぎないで。'},
+  {who:WB, q:'よそうは、よそうした 人の ことは たくさん 教えてくれるが、未来の ことは なにも 教えてくれない。', m:'「ぜったい 上がる」は だれにも わからない。'},
+  {who:WB, q:'ビジネスの 世界では、バックミラーの ほうが フロントガラスより いつも はっきり 見える。', m:'むかしの ことは よく わかるけど、先の ことは 見えにくい。'},
+  {who:WB, q:'チャンスは めったに 来ない。金が ふってきたら、指ぬきでは なく バケツを 出せ。', m:'ほんとうの チャンスには しっかり こたえよう。'},
+  {who:WB, q:'とこやさんに「かみを 切ったほうが いい?」と 聞いては いけない。', m:'すすめる 人の 立場も 考えよう。'},
+  {who:WB, q:'ひょうばんを つくるには 20年 かかるが、こわすのは 5分で できる。', m:'しんらいは なにより だいじ。'},
+  {who:WB, q:'いちばん だいじな 投資は、じぶん自身への 投資だ。', m:'学ぶことは ずっと 役に 立つ。'},
+  {who:WB, q:'人生で うまく やるべき ことは ほんの 少し。まちがいを しすぎなければ、それで いい。', m:'ぜんぶ 正解じゃ なくて だいじょうぶ。'},
+  {who:WB, q:'すばらしい 会社に とって 時間は みかた。ふつうの 会社に とっては てき。', m:'いい ものほど、時間が たつと よさが 出る。'},
+  {who:WB, q:'ほとんどの 人に とって いちばん いいのは、手数料の 安い S&P500の インデックスファンドを もつことだ。', m:'たくさんの 会社に まとめて 投資する やりかたも あるよ。'},
+  {who:WB, q:'投資の 世界では、見のがしても 三振には ならない。', m:'いい ボールが 来るまで まっていい。'},
+  {who:WB, q:'じぶんの わかる 範囲(能力の 輪)の 大きさは だいじでは ない。その さかいめを 知ることが だいじだ。', m:'わかる ことと、わからない ことを 分けよう。'},
+  {who:'ベンジャミン・グレアム(バフェットの 先生)', q:'市場は 短い目で 見ると 人気投票、長い目で 見ると 体重計だ。', m:'長い目で 見ると、ほんとうの ねうちに 近づいていく。'},
+  {who:'ベンジャミン・グレアム', q:'投資家の いちばんの てきは、たいてい じぶん自身だ。', m:'あせりや よくばりに 気を つけよう。'},
+  {who:'ベンジャミン・グレアム', q:'うまい 投資の ひみつを ひとことで 言うと「安全域(あんぜんいき)」だ。', m:'ねうちより じゅうぶん 安い ときに 買えば、まちがえても だいじょうぶ。'},
+  {who:'チャーリー・マンガー', q:'大きな お金は、買ったり 売ったり する ところでは なく、まつ ところに ある。', m:'まつのも だいじな しごと。'},
+  {who:'チャーリー・マンガー', q:'ふくりの ルール1: ひつようも ないのに じゃましない こと。', m:'ふえていく ものを、むやみに 止めないで。'},
+  {who:'チャーリー・マンガー', q:'ぎゃくから 考えろ。いつも ぎゃくから。', m:'「どうしたら しっぱいするか」から 考えると 見えることも ある。'},
+  {who:'ピーター・リンチ', q:'じぶんが なにを もっていて、なぜ もっているのかを 知ろう。', m:'買った りゆうを 言えるように しよう。'},
+  {who:'ピーター・リンチ', q:'株の うしろには かならず 会社が ある。その 会社が なにを しているか 見つけよう。', m:'ねだんの 先に いる 会社を 見よう。'},
+  {who:'ピーター・リンチ', q:'下がるのを こわがって そなえた 人が なくした お金は、下がった ときに なくした お金より ずっと 多い。', m:'こわがりすぎも そんの もと。'},
+  {who:'ジョン・テンプルトン', q:'上げ相場は かなしみの 中で 生まれ、うたがいの 中で 育ち、明るさの 中で 大きく なり、大はしゃぎの 中で 終わる。', m:'みんなが 大はしゃぎの ときこそ 気を つけて。'},
+  {who:'ジョン・テンプルトン', q:'投資で いちばん あぶない ことばは「こんどは ちがう」だ。', m:'むかしの くりかえしは よく おこる。'},
+  {who:'ジョン・ボーグル', q:'わらの 山から はりを さがすな。わらの 山ごと 買え。', m:'1つを さがすより、まとめて 買う やりかたも ある。'},
+  {who:'ジョン・ボーグル', q:'時間は みかた。しょうどうは てき。', m:'思いつきで 売り買いしないで。'},
+  {who:'ハワード・マークス', q:'よそうは できない。でも、そなえる ことは できる。', m:'どっちに なっても こまらないように しよう。'},
+  {who:'フィリップ・フィッシャー', q:'株式市場には、なんでも ねだんは 知っているのに、ねうちは なにも 知らない 人が たくさん いる。', m:'ねだんと ねうちは ちがう。'},
+  {who:'ベンジャミン・フランクリン(と 言われる)', q:'知識への 投資が、いちばん りそくを 生む。', m:'学んだ ことは ずっと きみの もの。'},
+  {who:'マーク・トウェイン', q:'10月。株に 手を 出すのが とくに あぶない 月だ。ほかに あぶないのは 7月、1月、9月、4月、11月、5月、3月、6月、12月、8月、2月。', m:'つまり いつでも 気を つけてね、という じょうだん。'},
+  {who:'西洋の ことわざ', q:'たまごは ひとつの カゴに もるな。', m:'いくつかに 分けておくと、1つ 落としても だいじょうぶ。'},
+  {who:'日本の 相場の 格言', q:'人の 行く 裏に 道 あり 花の 山。', m:'みんなと ちがう ところに、いい ものが あることも。'},
+  {who:'日本の 相場の 格言', q:'休むも 相場。', m:'なにも しない ことも、だいじな えらびかた。'},
+  {who:'日本の 相場の 格言', q:'もうは まだなり、まだは もうなり。', m:'「もう 底だ」「まだ 上がる」は あてに ならない。'},
+  {who:'日本の 相場の 格言', q:'頭と しっぽは くれてやれ。', m:'いちばん 安く 買って いちばん 高く 売るのは むずかしい。まんなかで じゅうぶん。'},
+  {who:'日本の 相場の 格言', q:'麦わらぼうしは 冬に 買え。', m:'人気の ない ときは 安く 買える。'},
+  {who:'日本の 相場の 格言', q:'見切り 千両。', m:'まちがえたと 思ったら、早めに やめるのも だいじ。'}
+];
+let sNext = SAGE_FIRST, sStay = 0, sHere = false, sLast = -1;
+function sTick(){
+  if (sHere){ if (--sStay <= 0) sLeave(); return; }
+  if (--sNext <= 0){ if (gHere) sNext = 30; else sCome(); }
+}
+function sQuote(){
+  const main = QUOTES.map((x, i) => i).filter(i => QUOTES[i].who === WB), other = QUOTES.map((x, i) => i).filter(i => QUOTES[i].who !== WB);
+  const pool = (Math.random() < SAGE_MAIN ? main : other).filter(i => i !== sLast);
+  const i = sLast = pool[Math.floor(Math.random() * pool.length)], x = QUOTES[i], b = $('sdogB');
+  b.innerHTML = '<b>とうしの かみさま</b><p class="sq"></p><small class="sw"></small><p class="sm"></p><div class="row"><button type="button" data-s="more">もう ひとつ</button><button type="button" data-s="bye">ありがとう</button></div>';
+  b.querySelector('.sq').textContent = `「${x.q}」`; b.querySelector('.sw').textContent = `— ${x.who}`; b.querySelector('.sm').textContent = `いみ: ${x.m}`;
+  b.hidden = false; placeBubble(b, sX() + 34);
+  sStay = Math.max(sStay, 25);
+}
+const sX = () => Math.max(8, Math.min(innerWidth / 2 - 42, innerWidth - 100));
+function sCome(){
+  const el = $('sdog'); sHere = true; sStay = SAGE_STAY; sNext = SAGE_EVERY;
+  dogHide(); el.innerHTML = dogSvg(SAGE, {}, {sage: true});
+  el.style.left = sX() + 'px'; el.hidden = false;
+  el.classList.remove('up'); el.classList.add('down');
+  setTimeout(sQuote, still.matches ? 0 : 1400);
+}
+function sLeave(){
+  const el = $('sdog'); $('sdogB').hidden = true; sHere = false; sNext = SAGE_EVERY;
+  el.classList.remove('down'); el.classList.add('up');
+  setTimeout(() => { if (!sHere) el.hidden = true; }, still.matches ? 0 : 1400);
+}
+
+// --- わんこの へや・ずかん: へやで 犬たちが あそぶ。ときどき かみさまが 来て、お金いがいに だいじな ことを ひとこと 言って かえる ---
+const LOOK_DESC = {
+  cream:'ふわふわの クリーム色。さいしょから いっしょの なかよし。', shiba:'日本の 犬。くるんと まいた しっぽが じまん。',
+  choco:'チョコレート色の たれ耳。おっとり やさしい。', kuro:'黒い しばいぬ。まゆげの もようが チャームポイント。',
+  poodle:'もこもこの 毛が くるくる。おしゃれが だいすき。', dalma:'白に 黒の 水玉もよう。走るのが とくい。',
+  pome:'雲みたいに まっしろ ふわふわ。', husky:'青い目の そり犬。さむいのは へっちゃら。',
+  yume:'ゆめの 中から きた ふしぎな 犬。', gold:'金色の 毛なみ。みんなに やさしい 人気者。'
+};
+const ITEM_DESC = {hat:'なつの おでかけに。', ribbon:'おしゃれの きほん。', scarf:'くびもとを あたたかく。', glasses:'かしこく 見える。',
+  phones:'おんがくが だいすき。', ball:'いっしょに あそぼう。', crown:'えらばれし 犬の しるし。', wings:'空を とぶ ゆめ。'};
+// へやの かみさまの 格言(お金いがいに だいじな もの・時間)
+const LIFE_QUOTES = [
+  {who:WB, q:'ほしい ものは だいたい 買える。でも、時間は 買えない。', m:'時間は お金より だいじに しよう。'},
+  {who:WB, q:'年を とったら、あいしてほしい 人に ほんとうに あいされているかで、人生の 成功を はかるように なる。', m:'いちばんの たからは、だいすきな 人たち。'},
+  {who:WB, q:'心と 体は ひとつずつ しか もらえない。一生 つかうものだから、だいじに しよう。', m:'よく ねて、よく 食べて、体を いたわろう。'},
+  {who:WB, q:'わたしが した いちばん いい ことは、正しい あこがれの 人を えらんだ ことだ。', m:'すてきだなと 思う 人から 学ぼう。'},
+  {who:WB, q:'じぶんより すてきな 人と いっしょに すごそう。きっと いい ほうへ すすめる。', m:'友だちは 人生を かえる。'},
+  {who:WB, q:'わたしは タップダンスを しながら しごとに 行く。', m:'すきな ことを する 毎日は、それだけで たからもの。'},
+  {who:'チャーリー・マンガー', q:'朝 おきた ときより、少し かしこく なって ねよう。', m:'毎日 ちょっとずつで いい。'},
+  {who:'チャーリー・マンガー', q:'人が できる いちばん いい ことは、ほかの 人が もっと 知る 手つだいを する ことだ。', m:'教えあうと、みんなが 明るく なる。'},
+  {who:'セネカ', q:'人生が みじかいのでは ない。わたしたちが その 多くを むだに しているのだ。', m:'時間の つかいかたを 大切に。'},
+  {who:'ベンジャミン・フランクリン', q:'なくした 時間は、二度と 見つからない。', m:'いまの この 時間を たのしもう。'},
+  {who:'老子', q:'足るを 知る 者は 富む。', m:'もっている ものに まんぞく できる 人が、ほんとうの おかねもち。'},
+  {who:'サン=テグジュペリ(星の王子さま)', q:'いちばん たいせつな ことは、目に 見えない。', m:'やさしさや 思い出は、お金では 買えない。'},
+  {who:'サン=テグジュペリ(星の王子さま)', q:'きみが バラの ために つかった 時間が、バラを とても たいせつな ものに したんだ。', m:'いっしょに すごした 時間が、きずなに なる。'},
+  {who:'ジョン・レノン(歌の 中の ことば)', q:'人生とは、ほかの 計画で いそがしく している あいだに おこる ものだ。', m:'いまの まいにちを 見のがさないで。'},
+  {who:'論語(孔子)', q:'じぶんが されて いやな ことは、人に しては いけない。', m:'やさしさは まわりまわって じぶんに かえる。'},
+  {who:'茶道の ことば', q:'一期一会(いちご いちえ)。', m:'いまの であいは 一度きり。だいじに しよう。'},
+  {who:'英語の ことわざ', q:'けんこうは、富(とみ)に まさる。', m:'元気が いちばんの たから。'},
+  {who:'日本の ことわざ', q:'早起きは 三文の 徳。', m:'朝の 時間には いい ことが たくさん。'}
+];
+let roomT = [], roomSageT = 0, lifeLast = -1;
+const ROOM_H = 230, FLOOR = [96, 150];   // 犬の 上の はしが 動ける はんい(おく ↔ てまえ)
+function roomPos(el, x, y, dur){
+  el.style.transition = dur ? `left ${dur}s linear, top ${dur}s linear, transform ${dur}s linear` : 'none';
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  el.style.transform = `scale(${(.78 + .27 * (y - FLOOR[0]) / (FLOOR[1] - FLOOR[0])).toFixed(3)})`;
+  el.style.zIndex = Math.round(y); el.x = x; el.y = y;
+}
+const roomLater = (fn, ms) => roomT.push(setTimeout(fn, ms));
+function roomAct(el){
+  if (!el.isConnected) return;
+  const room = $('room'), r = Math.random(), next = () => roomLater(() => roomAct(el), 1200 + Math.random() * 2800);
+  if (el.sleeping){ if (r < .4){ el.sleeping = false; el.draw(); } return next(); }
+  if (r < .5 && !still.matches){
+    const nx = 4 + Math.random() * (room.clientWidth - 92), ny = FLOOR[0] + Math.random() * (FLOOR[1] - FLOOR[0]);
+    const dur = Math.max(.6, Math.hypot(nx - el.x, ny - el.y) / 42);
+    el.classList.toggle('flip', nx > el.x); el.classList.add('walk'); roomPos(el, nx, ny, dur);
+    roomLater(() => { el.classList.remove('walk'); next(); }, dur * 1000);
+    return;
+  }
+  if (r < .68){ el.classList.add('jump'); roomLater(() => el.classList.remove('jump'), 650); }
+  else if (r < .76){ el.sleeping = true; el.draw(); }
+  next();
+}
+function roomStart(){
+  roomStop(false);
+  const room = $('room'); if (!room) return;
+  for (const id of dog.looks){
+    const L = LM[id], main = id === dog.look, el = document.createElement('div');
+    el.className = 'pet rd'; el.dataset.id = id;
+    el.innerHTML = `<div class="rs"></div>${main ? '<span class="rtag"></span>' : ''}`;
+    if (main) el.querySelector('.rtag').textContent = dogName();
+    el.draw = () => { el.querySelector('.rs').innerHTML = dogSvg(L, main ? dog.wear : {}, {sleep: el.sleeping}); el.classList.toggle('sleep', !!el.sleeping); };
+    el.draw(); room.append(el);
+    roomPos(el, 4 + Math.random() * (room.clientWidth - 92), FLOOR[0] + Math.random() * (FLOOR[1] - FLOOR[0]), 0);
+    el.classList.toggle('flip', Math.random() < .5);
+    roomLater(() => roomAct(el), 400 + Math.random() * 2000);
+  }
+  if (!roomSageT) roomSageT = setTimeout(roomSage, (25 + Math.random() * 25) * 1000);
+}
+function roomStop(all = true){
+  roomT.forEach(clearTimeout); roomT = [];
+  if (all){ clearTimeout(roomSageT); roomSageT = 0; }
+}
+// へやの かみさま: 1つ 言ったら かえる。つぎは 1〜2分 あと
+function roomSage(){
+  roomSageT = 0;
+  const room = $('room'); if (!room || wView !== 'room') return;
+  const wantWB = Math.random() < .5;   // バフェットの ことばを 半分くらい
+  const pool = LIFE_QUOTES.map((x, i) => i).filter(i => i !== lifeLast && (LIFE_QUOTES[i].who === WB) === wantWB);
+  const i = lifeLast = pool[Math.floor(Math.random() * pool.length)], x = LIFE_QUOTES[i];
+  const el = document.createElement('div'), b = document.createElement('div');
+  el.className = 'pet rd sage down'; el.style.left = (room.clientWidth - 112) + 'px'; el.style.top = '70px'; el.style.zIndex = 300;
+  el.innerHTML = dogSvg(SAGE, {}, {sage: true});
+  b.className = 'pb sb rbub'; b.hidden = true;
+  b.innerHTML = '<b>とうしの かみさま</b><p class="sq"></p><small class="sw"></small><p class="sm"></p>';
+  b.querySelector('.sq').textContent = `「${x.q}」`; b.querySelector('.sw').textContent = `— ${x.who}`; b.querySelector('.sm').textContent = `いみ: ${x.m}`;
+  room.append(el, b);
+  const go = still.matches ? 0 : 1400;
+  setTimeout(() => { b.hidden = false; }, go);
+  setTimeout(() => { b.remove(); el.classList.remove('down'); el.classList.add('up'); setTimeout(() => el.remove(), go); }, go + 11000);
+  roomSageT = setTimeout(roomSage, go * 2 + 11000 + (60 + Math.random() * 60) * 1000);
+}
+
+function dogInit(){
+  const el = $('dog'), b = $('dogB');
+  dogX = Math.min(16, dogMaxX()); el.style.left = dogX + 'px'; dogDraw();
+  el.onclick = () => {
+    if (dog.quiet){ dog.quiet = false; dogSave(); dogDraw(); dogBubble('おはよう! また ひとこと いうね'); dogShow = SHOW_SEC; dogNext = ADVICE_SEC; return; }
+    if (!b.hidden && dogShow === Infinity) return $('dogIn')?.focus();
+    if (wearing('ball')){ el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); setTimeout(() => el.classList.remove('play'), 950); }
+    dogTalk();
+  };
+  b.addEventListener('click', e => {
+    const k = e.target.closest('[data-dog]')?.dataset.dog; if (!k) return;
+    if (k === 'close' || k === 'later') dogHide();
+    if (k === 'quiet'){ dog.quiet = true; dogSave(); dogHide(); dogDraw(); toast(`${dogName()}は おやすみ中。おすと おきるよ`); }
+  });
+  b.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = $('dogIn').value.trim().slice(0, 10);
+    if (!n) return toast('なまえを 入れてね');
+    dog.name = n; dogSave(); dogDraw();
+    dogBubble(`${n}! すてきな なまえだワン。これから 3分ごとに ひとこと いうね。よろしく!`); dogShow = SHOW_SEC;
+  });
+  $('gdog').onclick = () => wOpen('gacha');
+  $('gdogB').addEventListener('click', e => {
+    const k = e.target.closest('[data-g]')?.dataset.g;
+    if (k === 'open') wOpen('gacha');
+    if (k === 'bye') gLeave();
+  });
+  $('tKiraB').onclick = () => wOpen('room');
+  $('sdog').onclick = () => { if (sHere) sQuote(); };
+  $('sdogB').addEventListener('click', e => {
+    const k = e.target.closest('[data-s]')?.dataset.s;
+    if (k === 'more') sQuote();
+    if (k === 'bye') sLeave();
+  });
+  $('wdlg').addEventListener('click', e => {
+    if (e.target.id === 'wdlg') return wClose();
+    const t = e.target.closest('[data-w],[data-look],[data-item]'); if (!t) return;
+    const k = t.dataset.w;
+    if (k === 'close') return wClose();
+    if (k === 'p1') return pull(1);
+    if (k === 'p10') return pull(10);
+    if (k === 'room') return wOpen('room');
+    if (k === 'gacha') return wOpen('gacha');
+    if (t.dataset.look){ dog.look = t.dataset.look; }
+    if (t.dataset.item){ const it = IM[t.dataset.item]; if (dog.wear[it.slot] === it.id) delete dog.wear[it.slot]; else dog.wear[it.slot] = it.id; }
+    dogSave(); dogDraw(); wOpen('room');
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && $('wdlg').classList.contains('show')) wClose(); });
+  addEventListener('resize', () => { dogStop(); dogX = Math.min(dogX, dogMaxX()); el.style.left = dogX + 'px'; placeBubble(b, dogX + 34);
+    if (gHere){ const g = $('gdog'); petStop(g); const x = Math.max(8, innerWidth - 110); g.style.left = x + 'px'; placeBubble($('gdogB'), x + 34); } });
+}
+
 async function start(d){
   $('logo').innerHTML = bunny(1); $('mascot').innerHTML = bunny(0);
   if (API){
@@ -628,7 +1295,7 @@ async function start(d){
   if (group(S.sel) !== S.tab) S.sel = shown()[0].id;
   if (!LIVE && !(S.idx >= 0)) S.idx = startIdx();
   checkOrders();
-  setLp(); bind(); render(); sayT = 6;
+  setLp(); bind(); dogInit(); render(); sayT = 6;
   if (API && !LIVE) say('本物の いまの ねだんが とれなかったので、ふりかえり 再生で あそぼう。');
   else if (LIVE) say(D.stocks ? '本物の ねだんを よみこんだよ。米国株の タブも 見てみてね。' : '本物の いまの ねだんを よみこんだよ。');
   else say('本物の ねだんを ゆっくり 再生するよ。日付は チャートの 下に あるよ。');
