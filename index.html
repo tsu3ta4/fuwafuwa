@@ -72,6 +72,12 @@ h2{font-size:17px;margin:0 0 8px}
 #aMrg[aria-pressed=true]{background:var(--acc);box-shadow:0 2px 0 var(--line)}
 .rate{display:inline-block;min-width:3.5em;border-radius:999px;padding:0 8px;background:var(--mint);font-weight:700}
 .rate.warn{background:var(--acc)}.rate.bad{background:var(--up);color:#fff}
+.macct{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 10px}
+.macct div{background:var(--bg);border-radius:16px;padding:8px 12px}.macct small{display:block;color:var(--sub);font-size:12px}.macct b{font-size:17px}
+.mmove{display:flex;flex-wrap:wrap;gap:8px}.mmove input{flex:1 1 140px;width:auto}.mmove button{flex:1 1 auto;white-space:nowrap}
+.mmove #mvIn{background:var(--acc)}.mmove .sub{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.link{display:block;width:100%;min-height:36px;margin:4px 0 0;background:transparent;box-shadow:inset 0 0 0 2px var(--line);font-size:14px}
+.sub3{font-size:15px;margin:0 0 6px}
 .side{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .side button{min-height:48px;font-size:17px;background:var(--bg)}
 .side.m button{font-size:15px;padding:0 8px;white-space:nowrap}
@@ -157,6 +163,15 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 @keyframes up{to{transform:translateY(-70vh);opacity:0}}
 .pb.sb{bottom:104px;border-color:#ffd98a;background:linear-gradient(var(--card),var(--card)) padding-box;max-width:min(380px,calc(100vw - 16px))}
 .pb.sb::after{border-color:#ffd98a}
+.pet.crab{width:88px;height:66px;bottom:6px}
+.pet.crab svg{shape-rendering:crispEdges}
+.pet.crab .cb{animation:bob .45s ease-in-out infinite alternate}
+.pet.crab .l1{animation:step .3s ease-in-out infinite alternate}.pet.crab .l2{animation:step .3s ease-in-out infinite alternate-reverse}
+.pet.crab.in{animation:crabIn .7s ease-out both}.pet.crab.out{animation:crabOut .7s ease-in both}
+.pet.crab.yay .mv{animation:jump .6s ease-out 2}
+@keyframes crabIn{from{transform:translateY(80px)}to{transform:none}}
+@keyframes crabOut{to{transform:translateY(80px)}}
+.pb.cbub,.pb.cbub::after{border-color:#d97757}.pb.cbub b{color:#c2603f}
 .pb.sb b{color:#c9962a}
 .pb .sq{font-weight:900;font-size:16px;margin-top:4px}
 .pb .sw{display:block;text-align:right;color:var(--sub);font-size:12px;margin-top:2px}
@@ -201,7 +216,7 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 .wbtn button:disabled{opacity:.4;cursor:default}
 .cap{width:110px;height:110px;margin:10px auto;display:block;animation:shake .15s 6 alternate}
 @keyframes shake{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
-@media(prefers-reduced-motion:reduce){#toast{transition:none}.pet *,.cap{animation:none!important}.spk{display:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}.pet *,.cap,.pet.crab{animation:none!important}.spk{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -282,6 +297,7 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
       <div class="est"><span>数に すると</span><b id="est">-</b></div>
       <div class="est" style="margin-top:0"><span id="haveL">手もちの ポヨ</span><b id="have">-</b></div>
       <div class="est" id="mRow" style="margin-top:0" hidden><span>つかう 保証金+手数料</span><b id="mCol">-</b></div>
+      <button type="button" id="toMacct" class="link" hidden>しんよう口座に ポヨを 入れる ↓</button>
       <button id="go" class="buy">買う</button>
       <p class="hint" id="hint">「いまの ねだん」は すぐ 買えます。「ねだんを 決める」は その ねだんに なるまで まちます。</p>
     </aside>
@@ -293,8 +309,16 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
   </section>
 
   <section class="card" id="posBox" hidden>
-    <h2>しんようの とりひき(たてぎょく)</h2>
-    <p class="hint" style="margin:0 0 6px">保証金の のこりが 建てた 金額の 10%を 下回ると、自動で 決済されます(ロスカット)。そんは 保証金より 大きく なりません。</p>
+    <h2>しんよう口座</h2>
+    <div class="macct" id="macct"></div>
+    <div class="mmove">
+      <input type="number" id="mv" min="1" step="any" inputmode="decimal" placeholder="何ポヨ?" aria-label="うごかす ポヨ">
+      <button type="button" id="mvIn">しんよう口座に 入れる</button>
+      <button type="button" id="mvOut">ふつうに もどす</button>
+      <button type="button" id="mvAll" class="sub">ぜんぶ もどす</button>
+    </div>
+    <p class="hint" style="margin:6px 0 10px">口座に 入れた ポヨが 保証金です。建てられるのは 保証金の 3ばいまで。口座 ぜんたいの 維持率(保証金 ÷ 建てている 金額)が 10%を 下回ると、そんの 大きい ものから 自動で 決済されます(ロスカット)。多めに 入れておくほど ロスカットされにくく なります。そんは 口座の お金より 大きく なりません。</p>
+    <h3 class="sub3">たてぎょく</h3>
     <div id="pos"></div>
   </section>
 
@@ -315,6 +339,8 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 <div id="gdogB" class="pb" hidden aria-live="polite"></div>
 <button id="sdog" class="pet sage" hidden aria-label="とうしの かみさま(おすと 格言を もう ひとつ)"></button>
 <div id="sdogB" class="pb sb" hidden aria-live="polite"></div>
+<button id="crab" class="pet crab" hidden aria-label="オレンジの カニさん(おすと キラキラが もらえます)"></button>
+<div id="crabB" class="pb cbub" hidden aria-live="polite"></div>
 <div id="wdlg"><div class="card wcard" role="dialog" aria-modal="true" aria-labelledby="wT"><div id="wBody"></div></div></div>
 <div id="toast" role="status"></div>
 <div id="dlg"><div class="card"><p id="dlgT" style="margin:0;font-weight:700">さいしょから やりなおしますか?</p><p class="hint">ポヨが 10万に もどり、もちものと きろくが きえます。わんこと キラキラは のこります。</p><div class="row"><button id="dNo">やめる</button><button id="dYes" style="background:var(--up);color:#fff">やりなおす</button></div></div></div>
@@ -487,12 +513,12 @@ const md = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()
 const mdh = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}時`; };
 const mdhm = t => { const d = new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; };
 const total = () => S.cash + Object.entries(S.hold).reduce((s,[id,h]) => s + (AM[id] && D.pts[id] ? h.q*price(id) : h.cost), 0)
-  + S.pos.reduce((s, o) => s + (AM[o.id] && D.pts[o.id] ? posEq(o) : o.col), 0);
+  + Math.max(0, mEq());
 const hq = id => S.hold[id]?.q || 0;
 const unit = () => S.type==='lmt' && +$('lp').value > 0 ? +$('lp').value : price(S.sel);
 const shown = () => A.filter(a => D.pts[a.id] && group(a.id) === S.tab);
 
-const fresh = () => ({cash:START, hold:{}, orders:[], pos:[], acct:'cash', log:[], sel:A[0].id, tab:'crypto', side:'buy', type:'mkt', mode:'candle', idx:LIVE ? 0 : startIdx(), nid:1});
+const fresh = () => ({cash:START, hold:{}, orders:[], pos:[], mcash:0, acct:'cash', log:[], sel:A[0].id, tab:'crypto', side:'buy', type:'mkt', mode:'candle', idx:LIVE ? 0 : startIdx(), nid:1});
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function load(){ try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.cash === 'number' && d.hold) return d; } catch(e){} return null; }
 
@@ -531,7 +557,7 @@ function submit(){
     const long = S.side === 'buy', err = openPos(id, long ? 'long' : 'short', amt);
     if (err) return toast(err);
     tradeTimes.push(Date.now());
-    toast(`しんようで ${AM[id].name}を ${fy(amt)}ぶん ${long ? '買いで' : '売りで'} はじめました(保証金 ${fy(amt / LEV)})`);
+    toast(`しんようで ${AM[id].name}を ${fy(amt)}ぶん ${long ? '買いで' : '売りで'} はじめました(つかう 保証金 ${fy(amt / LEV)})`);
     say(long ? '上がると もうけ、下がると そん。3ばいで 動くよ。' : '空売りは 下がると もうけ、上がると そん。3ばいで 動くよ。');
     return render();
   }
@@ -566,40 +592,68 @@ function checkOrders(){
 }
 
 // --- しんよう取引(3ばい・買いと 空売り)。やさしめの 設定 ---
-// 建てる 金額の 1/3 を 保証金として あずける。手数料は はじめと おわりに 0.05%、金利・貸株料は 1日 0.005%(1日に みたなくても 1日ぶん)。
-// 保証金の のこり(保証金+そんとく−金利)が 建てた 金額の 10%を 下回ると 自動で 決済(ロスカット)。そんは 保証金より 大きく ならない。
+// ふつうの 手もち(S.cash)とは べつに「しんよう口座」(S.mcash)が あり、ここに 入れた ポヨが ぜんぶ 保証金に なる。
+// 建てられるのは 保証金の 3ばいまで(建てる 金額の 1/3 が ひつよう)。手数料は はじめと おわりに 0.05%、金利・貸株料は 1日 0.005%(1日に みたなくても 1日ぶん)。
+// 口座 ぜんたいの 維持率(保証金+そんとく−金利 ÷ 建てている 金額)が 10%を 下回ると、そんの 大きい ものから 自動で 決済(ロスカット)。
+// 口座に 多めに 入れておくほど ロスカットされにくい。そんは 口座の お金より 大きく ならない(マイナスに ならない)。
 const LEV = 3, M_FEE = .0005, M_DAY = .00005, M_CUT = .10, M_WARN = .20;
 const posPl = o => (o.side === 'long' ? 1 : -1) * o.q * (price(o.id) - o.entry);
 const posInt = o => o.q * o.entry * M_DAY * Math.max(1, Math.ceil((nowTime() - o.t) / DAY));
-const posEq = o => Math.max(0, o.col + posPl(o) - posInt(o));               // いま 決済したら もどる ぶん(手数料の 前)
-const posRate = o => (o.col + posPl(o) - posInt(o)) / (o.q * o.entry);      // 保証金の のこりの わりあい(維持率)
+const posNet = o => AM[o.id] && D.pts[o.id] ? posPl(o) - posInt(o) : 0;     // いまの そんとく(金利を 引いた もの。手数料の 前)
+const mPos = () => S.pos.reduce((s, o) => s + o.q * o.entry, 0);              // 建てている 金額
+const mEq = () => S.mcash + S.pos.reduce((s, o) => s + posNet(o), 0);         // 保証金(含み益も 入れる。維持率に つかう)
+const mSafe = () => S.mcash + S.pos.reduce((s, o) => s + Math.min(0, posNet(o)), 0); // 含み益を 入れない 保証金(新しく 建てる・引き出す ときに つかう)
+const mRate = () => { const n = mPos(); return n > 0 ? mEq() / n : Infinity; };
+const mFree = () => Math.max(0, mSafe() - mPos() / LEV);                     // 保証金の あまり
+const mRoom = () => mFree() / (1 / LEV + M_FEE);                              // まだ 建てられる 金額
+const mOut = () => Math.max(0, Math.min(S.mcash, mFree()));                   // 引き出せる 金額
 const mrgOpen = id => S.pos.filter(o => o.id === id);
 function openPos(id, side, amt){
-  const p = price(id), col = amt / LEV, fee = amt * M_FEE;
-  if (col + fee > S.cash + 0.5) return 'ポヨが たりないみたい(保証金は 金額の 3分の1)';
-  S.cash -= Math.min(col + fee, S.cash);
-  S.pos.push({n: S.nid++, id, side, q: amt / p, entry: p, col, fee, t: nowTime()});
+  const p = price(id), fee = amt * M_FEE;
+  if (S.mcash <= 0 && !S.pos.length) return 'まず しんよう口座に ポヨを 入れてね';
+  if (amt > mRoom() + 0.5) return 'しんよう口座の 保証金が たりないみたい(建てる 金額の 3分の1が ひつよう)';
+  S.mcash -= fee;
+  S.pos.push({n: S.nid++, id, side, q: amt / p, entry: p, fee, t: nowTime()});
   S.log.unshift({t: nowTime(), id, side: side === 'long' ? 'buy' : 'sell', q: amt / p, p, m: 'open'}); S.log = S.log.slice(0, 50);
   save(); return '';
 }
-// 決済。手数料・金利を 引いた もうけは キラキラにも なる
+// 決済。そんとくは しんよう口座に 入る。手数料・金利を 引いた もうけは キラキラにも なる
 function closePos(o, why){
-  const p = price(o.id), fee = o.q * p * M_FEE, back = Math.max(0, posEq(o) - fee), net = back - o.col - o.fee;
-  S.cash += back; S.pos = S.pos.filter(x => x !== o);
+  const p = price(o.id), fee = o.q * p * M_FEE, gain = posPl(o) - posInt(o) - fee, net = gain - o.fee;
+  S.mcash += gain; S.pos = S.pos.filter(x => x !== o);
+  if (!S.pos.length && S.mcash < 0) S.mcash = 0;   // そんは 口座の お金まで
   const kira = net >= 1 ? Math.floor(net) : 0;
   if (kira){ dog.kira += kira; dogSave(); }
   S.log.unshift({t: nowTime(), id: o.id, side: o.side === 'long' ? 'sell' : 'buy', q: o.q, p, m: why === 'cut' ? 'cut' : 'close'}); S.log = S.log.slice(0, 50);
   save(); return {net, kira};
 }
 function checkMargin(){
-  for (const o of [...S.pos]){
-    if (!AM[o.id] || !D.pts[o.id] || closed(o.id)) continue;
-    if (posRate(o) < M_CUT){
-      const r = closePos(o, 'cut');
-      toast(`${AM[o.id].name}の しんよう取引が ロスカットされました(${r.net >= 0 ? '+' : '−'}${fy(Math.abs(r.net))})`);
-      say('ロスカットに なっちゃった。しんようは そんも 大きく なるから、少しずつ ためそう。');
-    }
+  let n = 0, sum = 0;
+  while (S.pos.length && mRate() < M_CUT){
+    const can = S.pos.filter(o => AM[o.id] && D.pts[o.id] && !closed(o.id)).sort((a, b) => posNet(a) - posNet(b));
+    if (!can.length) break;   // お休み中の ものは ひらいてから
+    sum += closePos(can[0], 'cut').net; n++;
   }
+  if (!S.pos.length && S.mcash < 0){ S.mcash = 0; save(); }
+  if (n){
+    toast(`しんよう口座の 維持率が 10%を 下回ったので ${n}つ ロスカットされました(${sum >= 0 ? '+' : '−'}${fy(Math.abs(sum))})`);
+    say('ロスカットに なっちゃった。しんようは そんも 大きく なるから、口座に よゆうを もって 少しずつ ためそう。');
+  }
+}
+// ふつう ⇔ しんよう口座の 入れかえ
+function moveCash(dir, amt){
+  if (!(amt > 0)) return toast('何ポヨ うごかすかを 入れてね');
+  if (dir === 'in'){
+    if (amt > S.cash + 0.005) return toast('手もちの ポヨが たりないみたい');
+    amt = Math.min(amt, S.cash); S.cash -= amt; S.mcash += amt;
+    toast(`しんよう口座に ${fy(amt)} 入れました`);
+  } else {
+    const max = mOut();
+    if (amt > max + 0.005) return toast(`いま 引き出せるのは ${fy(max)}まで(建てている ぶんの 保証金は のこす)`);
+    amt = Math.min(amt, max); S.mcash -= amt; S.cash += amt;
+    toast(`ふつうの 手もちに ${fy(amt)} もどしました`);
+  }
+  save(); render();
 }
 
 // --- 債券の 利息: 日が かわるたびに、もっている ぶん × 年利 × BOND_X ÷ 365 を ポヨで もらう ---
@@ -735,22 +789,32 @@ function render(){
   $('typeSeg').hidden = mrg; $('mRow').hidden = !mrg; if (mrg) $('lmtBox').hidden = true;
   $('sBuy').parentNode.classList.toggle('m', mrg);
   $('sBuy').textContent = mrg ? 'しんよう買い' : '買う'; $('sSell').textContent = mrg ? 'からうり' : '売る';
-  $('amL').textContent = mrg ? '何ポヨ ぶん 動かす?(手もちの 3ばいまで)' : '何ポヨ ぶん?';
+  $('amL').textContent = mrg ? '何ポヨ ぶん 動かす?(しんよう口座の 3ばいまで)' : '何ポヨ ぶん?';
+  const empty = S.mcash <= 0 && !S.pos.length;
+  $('toMacct').hidden = !mrg;
   if (mrg){
-    const need = amt / LEV + amt * M_FEE;
+    const need = amt / LEV + amt * M_FEE, room = mRoom();
     $('est').textContent = fq(amt / p) + ' ' + a.sym;
-    $('haveL').textContent = '手もちの ポヨ'; $('have').textContent = fy(S.cash);
+    $('haveL').textContent = 'まだ 建てられる'; $('have').textContent = fy(room);
     $('mCol').textContent = fy(need);
-    g.textContent = off ? 'お休み中(しんようは ひらいている ときだけ)' : `${a.name}を ${fy(amt)}ぶん ${buy ? '買いで' : '売りで'} はじめる`;
-    g.disabled = amt <= 0 || off || need > S.cash + 0.5;
-    $('hint').textContent = `しんようは 手もちの 3ばいまで 動かせます。もうけも そんも 3ばい。${buy ? '「買い」は 上がると もうけ。' : '「売り」(空売り)は 下がると もうけ。'}手数料は はじめと おわりに ${M_FEE * 100}%、金利は 1日 ${M_DAY * 100}%。保証金の のこりが 10%を 下回ると 自動で 決済(ロスカット)。`;
+    g.textContent = empty ? 'まず しんよう口座に ポヨを 入れてね' : off ? 'お休み中(しんようは ひらいている ときだけ)' : `${a.name}を ${fy(amt)}ぶん ${buy ? '買いで' : '売りで'} はじめる`;
+    g.disabled = empty || amt <= 0 || off || amt > room + 0.5;
+    $('hint').textContent = `しんようは「しんよう口座」に 入れた ポヨ(保証金)の 3ばいまで 動かせます。もうけも そんも 3ばい。${buy ? '「買い」は 上がると もうけ。' : '「売り」(空売り)は 下がると もうけ。'}手数料は はじめと おわりに ${M_FEE * 100}%、金利は 1日 ${M_DAY * 100}%。口座の 維持率が 10%を 下回ると 自動で 決済(ロスカット)。`;
   }
-  // しんようの たてぎょく
+  // しんよう口座と たてぎょく
   const ps = S.pos.filter(o => AM[o.id] && D.pts[o.id]);
-  $('posBox').hidden = !ps.length && !mrg;
-  setHTML($('pos'), ps.length ? `<div class="scroll"><table class="stack"><thead><tr><th>銘柄</th><th>しゅるい</th><th>はじめた ねだん</th><th>いま</th><th>そんとく</th><th>保証金の のこり</th><th></th></tr></thead><tbody>${ps.map(o => {
-      const pl = posPl(o) - posInt(o) - o.fee, r = posRate(o), rc = r < M_WARN ? 'bad' : r < M_WARN + .05 ? 'warn' : '';
-      return `<tr><td><span class="nmc">${icon(o.id)}${AM[o.id].name}</span></td><td class="${o.side === 'long' ? 'up' : 'dn'}">${o.side === 'long' ? '買い' : '売り'} ${fy(o.q * o.entry)}ぶん</td><td>${fp(o.entry)} ポヨ</td><td>${fp(price(o.id))} ポヨ</td><td class="${cls(pl)}">${pl >= 0 ? '+' : '−'}${fy(Math.abs(pl))}</td><td><span class="rate ${rc}">${Math.max(0, r * 100).toFixed(0)}%</span></td><td><button data-close="${o.n}" ${closed(o.id) ? 'disabled title="お休み中"' : ''}>けっさい</button></td></tr>`; }).join('')}</tbody></table></div>`
+  $('posBox').hidden = !ps.length && !mrg && !(S.mcash > 0);
+  const N = mPos(), E = mEq(), R = mRate(), rc = R < M_WARN ? 'bad' : R < M_WARN + .05 ? 'warn' : '';
+  const plAll = S.pos.reduce((s, o) => s + posNet(o), 0);
+  setHTML($('macct'), `<div><small>口座の ポヨ</small><b>${fy(S.mcash)}</b></div>`
+    + `<div><small>いまの そんとく(金利を 引く)</small><b class="${cls(plAll)}">${plAll >= 0 ? '+' : '−'}${fy(Math.abs(plAll))}</b></div>`
+    + `<div><small>建てている 金額</small><b>${fy(N)}</b></div>`
+    + `<div><small>維持率(10%で ロスカット)</small><b>${N > 0 ? `<span class="rate ${rc}">${Math.max(0, R * 100).toFixed(0)}%</span>` : '-'}</b></div>`
+    + `<div><small>まだ 建てられる</small><b>${fy(mRoom())}</b></div>`
+    + `<div><small>引き出せる</small><b>${fy(mOut())}</b></div>`);
+  setHTML($('pos'), ps.length ? `<div class="scroll"><table class="stack"><thead><tr><th>銘柄</th><th>しゅるい</th><th>はじめた ねだん</th><th>いま</th><th>そんとく</th><th></th></tr></thead><tbody>${ps.map(o => {
+      const pl = posNet(o) - o.fee;
+      return `<tr><td><span class="nmc">${icon(o.id)}${AM[o.id].name}</span></td><td class="${o.side === 'long' ? 'up' : 'dn'}">${o.side === 'long' ? '買い' : '売り'} ${fy(o.q * o.entry)}ぶん</td><td>${fp(o.entry)} ポヨ</td><td>${fp(price(o.id))} ポヨ</td><td class="${cls(pl)}">${pl >= 0 ? '+' : '−'}${fy(Math.abs(pl))}</td><td><button data-close="${o.n}" ${closed(o.id) ? 'disabled title="お休み中"' : ''}>けっさい</button></td></tr>`; }).join('')}</tbody></table></div>`
     : '<p class="empty">しんようの とりひきは まだ ありません</p>');
   // もちもの
   const hs = Object.entries(S.hold).filter(([hid]) => AM[hid] && D.pts[hid]);
@@ -855,13 +919,17 @@ function bind(){
   $('amP').onclick = () => { $('am').value = Math.round((+$('am').value || 0) + 1000); render(); };
   $('am').oninput = render; $('lp').oninput = render;
   $('pct').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-    const r = +b.dataset.p/100, max = S.acct === 'margin' ? S.cash / (1 / LEV + M_FEE) : S.side==='buy' ? S.cash : hq(S.sel) * unit();
+    const r = +b.dataset.p/100, max = S.acct === 'margin' ? mRoom() : S.side==='buy' ? S.cash : hq(S.sel) * unit();
     $('am').value = r === 1 ? Math.floor(max*100)/100 : Math.floor(max*r); render(); });
   $('go').onclick = submit;
   $('mCandle').onclick = () => { S.mode='candle'; render(); };
   $('mLine').onclick = () => { S.mode='line'; render(); };
   $('aCash').onclick = () => { S.acct = 'cash'; save(); render(); };
   $('aMrg').onclick = () => { S.acct = 'margin'; save(); render(); };
+  $('toMacct').onclick = () => { $('posBox').hidden = false; $('posBox').scrollIntoView({block:'center', behavior:'smooth'}); setTimeout(() => $('mv').focus({preventScroll:true}), 300); };
+  $('mvIn').onclick = () => { moveCash('in', +$('mv').value); };
+  $('mvOut').onclick = () => { moveCash('out', +$('mv').value); };
+  $('mvAll').onclick = () => { const m = mOut(); if (m < 0.01) return toast(S.pos.length ? 'いまは 引き出せる ポヨが ないよ(建てている ぶんの 保証金は のこす)' : 'しんよう口座は からっぽだよ'); moveCash('out', m); };
   $('pos').addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (!b) return;
     const o = S.pos.find(x => x.n === +b.dataset.close); if (!o) return;
     if (closed(o.id)) return toast('いまは 市場が お休み。ひらいてから けっさい できるよ');
@@ -1095,7 +1163,7 @@ function dogTalk(){
   dogBubble(dogAdvice()); dogShow = SHOW_SEC;
 }
 function dogTick(){
-  gTick(); sTick();
+  gTick(); sTick(); cTick();
   if (dogShow > 0){ if (--dogShow <= 0) dogHide(); return; }
   if (dog.quiet) return;
   if (--dogNext <= 0){ if (gHere || sHere || wView) dogNext = 15; else return dogTalk(); }   // ガチャわんこ・かみさまが いる間、へやを ひらいている間は まつ
@@ -1118,10 +1186,9 @@ function dogAdvice(){
   if (hi) sit.push(['hi:' + hi.id, `${AM[hi.id].name}は 買ったときより ${hi.r.toFixed(0)}% 上がってるワン! すこしだけ 売って、もうけを とっておく 手も あるよ`]);
   if (tradeTimes.length >= 5) sit.push(['many', '10分で たくさん 売り買いしたワン。ちょっと ひとやすみ。見ているだけの 時間も だいじだよ']);
   // しんよう: 保証金が へってきたら 先に 注意する(同じ話は 5分 あける)
-  const mw = S.pos.filter(o => AM[o.id] && D.pts[o.id] && posRate(o) < M_WARN).sort((a, b) => posRate(a) - posRate(b))[0];
-  if (mw && !(now - (dogSaid['mw:' + mw.n] || 0) < 5 * 60e3)){ dogSaid['mw:' + mw.n] = now;
-    return dogLast = `${AM[mw.id].name}の しんよう、保証金の のこりが ${Math.max(0, posRate(mw) * 100).toFixed(0)}%に へってるワン。10%を 下回ると 自動で 決済されるよ。どうするか 考えてみよう`; }
-  if (S.pos.length && !(now - (dogSaid.mrg || 0) < 30 * 60e3)) sit.push(['mrg', 'しんようは もうけも そんも 3ばいだワン。少しの 金額で ためすのが おすすめだよ']);
+  if (S.pos.length && mRate() < M_WARN && !(now - (dogSaid.mw || 0) < 5 * 60e3)){ dogSaid.mw = now;
+    return dogLast = `しんよう口座の 維持率が ${Math.max(0, mRate() * 100).toFixed(0)}%に へってるワン。10%を 下回ると 自動で 決済されるよ。口座に ポヨを 足すか、けっさいするか 考えてみよう`; }
+  if (S.pos.length && !(now - (dogSaid.mrg || 0) < 30 * 60e3)) sit.push(['mrg', 'しんようは もうけも そんも 3ばいだワン。口座に よゆうを もって、少しの 金額で ためすのが おすすめだよ']);
   const o = S.orders.find(o => AM[o.id]);
   if (o) sit.push(['ord:' + o.n, `${AM[o.id].name}の「${fp(o.p)} ポヨで ${o.side === 'buy' ? '買う' : '売る'}」注文、まだ まってるワン`]);
   for (const [k, t] of sit) if (!(now - (dogSaid[k] || 0) < 15 * 60e3)) { dogSaid[k] = now; return dogLast = t; }
@@ -1139,7 +1206,7 @@ function dogAdvice(){
 // --- ガチャわんこ ---
 function gTick(){
   if (gHere){ if (!$('wdlg').classList.contains('show') && --gStay <= 0) gLeave(); return; }
-  if (--gNext <= 0){ if (sHere) gNext = 30; else gCome(); }
+  if (--gNext <= 0){ if (sHere || cHere) gNext = 30; else gCome(); }
 }
 function gCome(){
   const el = $('gdog'), to = Math.max(8, innerWidth - 110);
@@ -1222,8 +1289,8 @@ function wClose(){ $('wdlg').classList.remove('show'); wView = ''; roomStop(); }
 
 // --- とうしの かみさま: ときどき 雲に のって あらわれ、投資の 格言を 言う ---
 // 見た目は バフェット 風の かみさま。本人を なのらず、格言には 言った人の 名前を そえる。
-const SAGE_FIRST = 360;   // ページを ひらいてから はじめて 来るまで(秒)
-const SAGE_EVERY = 1200;  // つぎに 来るまで(秒)
+const SAGE_FIRST = 180;   // ページを ひらいてから はじめて 来るまで(秒)
+const SAGE_EVERY = 600;   // かえってから つぎに 来るまで(秒。10分に 1回ぐらい)
 const SAGE_STAY = 30;     // いる 時間(秒)
 const SAGE_MAIN = .6;     // バフェットの 格言を 出す わりあい
 const SAGE = {body:'#efe6da', line:'#cdbfae', leg:'#efe6da', ear:'#ddd3c8', muz:'#fff', tail:'#e5dccf', ears:'drop'};
@@ -1277,10 +1344,14 @@ const QUOTES = [
   {who:'日本の 相場の 格言', q:'麦わらぼうしは 冬に 買え。', m:'人気の ない ときは 安く 買える。'},
   {who:'日本の 相場の 格言', q:'見切り 千両。', m:'まちがえたと 思ったら、早めに やめるのも だいじ。'}
 ];
-let sNext = SAGE_FIRST, sStay = 0, sHere = false, sLast = -1;
+// 来る 時間は 時計で はかる(見ていない タブでは 1秒ごとの 処理が おそくなり、なかなか 来なく なるため)
+let sAt = Date.now() + SAGE_FIRST * 1000, sStay = 0, sHere = false, sLast = -1;
 function sTick(){
   if (sHere){ if (--sStay <= 0) sLeave(); return; }
-  if (--sNext <= 0){ if (gHere) sNext = 30; else sCome(); }
+  if (Date.now() < sAt) return;
+  // 見ていない とき・ガチャわんこや へやの 間は、もどってから 少し あとに 来る
+  if (document.hidden || gHere || cHere || wView){ sAt = Math.max(sAt, Date.now() + 20e3); return; }
+  sCome();
 }
 function sQuote(){
   const main = QUOTES.map((x, i) => i).filter(i => QUOTES[i].who === WB), other = QUOTES.map((x, i) => i).filter(i => QUOTES[i].who !== WB);
@@ -1293,14 +1364,52 @@ function sQuote(){
 }
 const sX = () => Math.max(8, Math.min(innerWidth / 2 - 42, innerWidth - 100));
 function sCome(){
-  const el = $('sdog'); sHere = true; sStay = SAGE_STAY; sNext = SAGE_EVERY;
+  const el = $('sdog'); sHere = true; sStay = SAGE_STAY;
   dogHide(); el.innerHTML = dogSvg(SAGE, {}, {sage: true});
   el.style.left = sX() + 'px'; el.hidden = false;
   el.classList.remove('up'); el.classList.add('down');
   setTimeout(sQuote, still.matches ? 0 : 1400);
 }
+// --- オレンジの カニさん: たまに 下から ひょっこり 出てくる。おすと「みつが 3000キラ くれるって」と キラキラを くれる。おさないと しばらくで かえる ---
+const CRAB_KIRA = 3000;
+const CRAB_FIRST = 1200;           // ページを ひらいてから はじめて 来るまで(秒。20分)
+const CRAB_EVERY = [2700, 4500];   // かえってから つぎに 来るまで(秒。45〜75分の あいだで ばらばら。1時間に 1回ぐらい)
+const CRAB_STAY = 20;              // おされずに いる 時間(秒)
+const crabSvg = () => `<svg viewBox="0 0 24 18" aria-hidden="true"><g class="mv"><g class="l1" fill="#d97757"><rect x="4" y="12" width="2" height="5"/><rect x="14" y="12" width="2" height="5"/></g><g class="l2" fill="#d97757"><rect x="8" y="12" width="2" height="5"/><rect x="18" y="12" width="2" height="5"/></g>`
+  + `<g class="cb"><rect x="3" y="2" width="18" height="11" fill="#d97757"/><rect x="0" y="6" width="3" height="3" fill="#d97757"/><rect x="21" y="6" width="3" height="3" fill="#d97757"/>`
+  + `<rect x="7" y="5" width="2" height="3" fill="#2b1d17"/><rect x="15" y="5" width="2" height="3" fill="#2b1d17"/><rect x="5" y="9" width="2" height="1" fill="#f3a3a0"/><rect x="17" y="9" width="2" height="1" fill="#f3a3a0"/></g></g></svg>`;
+let cAt = Date.now() + CRAB_FIRST * 1000, cStay = 0, cHere = false, cGot = false;
+function cTick(){
+  if (cHere){ if (--cStay <= 0) cLeave(); return; }
+  if (Date.now() < cAt) return;
+  if (document.hidden || gHere || sHere || wView){ cAt = Math.max(cAt, Date.now() + 20e3); return; }
+  cCome();
+}
+function cCome(){
+  const el = $('crab'); cHere = true; cGot = false; cStay = CRAB_STAY;
+  el.innerHTML = crabSvg(); el.classList.remove('out', 'yay');
+  el.style.left = Math.round(Math.max(8, Math.min(innerWidth - 90, 120 + Math.random() * (innerWidth - 240)))) + 'px';
+  el.hidden = false; el.classList.add('in');
+}
+function cLeave(){
+  const el = $('crab'); $('crabB').hidden = true; cHere = false;
+  cAt = Date.now() + (CRAB_EVERY[0] + Math.random() * (CRAB_EVERY[1] - CRAB_EVERY[0])) * 1000;
+  el.classList.remove('in', 'yay'); el.classList.add('out');
+  setTimeout(() => { if (!cHere) el.hidden = true; }, still.matches ? 0 : 700);
+}
+function cTap(){
+  if (!cHere || cGot) return;
+  cGot = true; dog.kira += CRAB_KIRA; dogSave(); render();
+  const b = $('crabB'), el = $('crab');
+  bubble(b, 'カニさん', `みつが ${CRAB_KIRA.toLocaleString('ja-JP')}キラ くれるって!`, '', '');
+  b.querySelector('.row').remove();
+  placeBubble(b, el.offsetLeft + 36);
+  el.classList.add('yay');
+  toast(`キラキラ +${fk(CRAB_KIRA)}`);
+  cStay = 5;   // 少し いてから かえる
+}
 function sLeave(){
-  const el = $('sdog'); $('sdogB').hidden = true; sHere = false; sNext = SAGE_EVERY;
+  const el = $('sdog'); $('sdogB').hidden = true; sHere = false; sAt = Date.now() + SAGE_EVERY * 1000;
   el.classList.remove('down'); el.classList.add('up');
   setTimeout(() => { if (!sHere) el.hidden = true; }, still.matches ? 0 : 1400);
 }
@@ -1422,6 +1531,7 @@ function dogInit(){
     dogBubble(`${n}! すてきな なまえだワン。よろしくね!`); dogShow = SHOW_SEC;
   });
   $('gdog').onclick = () => wOpen('gacha');
+  $('crab').onclick = cTap;
   $('gdogB').addEventListener('click', e => {
     const k = e.target.closest('[data-g]')?.dataset.g;
     if (k === 'open') wOpen('gacha');
@@ -1464,6 +1574,8 @@ async function start(d){
   S = (d && d.S && d.live === LIVE) ? d.S : (load() || fresh());
   if (!S.tab) S.tab = 'crypto';
   if (!Array.isArray(S.pos)) S.pos = [];   // 前の 記録には しんようが ない
+  // 前の 記録(たてぎょくごとに 保証金 col を もっていた)は、その 保証金を しんよう口座に 入れる
+  if (typeof S.mcash !== 'number'){ S.mcash = S.pos.reduce((s, o) => s + (o.col || 0), 0); S.pos.forEach(o => delete o.col); }
   if (S.acct !== 'margin') S.acct = 'cash';
   if (!AM[S.sel] || !D.pts[S.sel]){ S.sel = A[0].id; S.tab = 'crypto'; }
   if (!shown().length) S.tab = 'crypto';
