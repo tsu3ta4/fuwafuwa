@@ -216,6 +216,22 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
 .wbtn button:disabled{opacity:.4;cursor:default}
 .cap{width:110px;height:110px;margin:10px auto;display:block;animation:shake .15s 6 alternate}
 @keyframes shake{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+/* クイズ */
+.qcat{display:grid;gap:8px;margin:12px 0}
+.qcat button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--bg);border-radius:18px;padding:10px 16px;min-height:64px}
+.qcat small{display:block;color:var(--sub);font-weight:500;font-size:13px}
+.qcat .qn{flex:none;background:var(--card);border-radius:999px;padding:2px 12px;font-size:14px}
+.qtop{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:14px;margin:4px 0 0}
+.qfig{display:block;margin:8px auto 4px;max-width:100%;height:140px}
+.qq{font-size:17px;font-weight:700;margin:8px 0 10px}
+.qch{display:grid;gap:8px}
+.qch button{text-align:left;background:var(--bg);border-radius:16px;padding:10px 14px;font-weight:700;min-height:48px;color:var(--ink)}
+.qch.figs{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.qch.figs button{text-align:center;padding:6px}.qch.figs svg{height:96px;display:block;margin:0 auto}
+.qch button.ok{background:var(--mint);box-shadow:inset 0 0 0 3px #4fb98f}
+.qch button.ng{background:light-dark(#ffd9e5,#5a3048)}
+.qch button:disabled{cursor:default}
+.qres{border-radius:16px;background:var(--bg);padding:10px 14px;margin:10px 0 0}
+.qres b{font-size:18px}.qres p{margin:4px 0 0}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}.pet *,.cap,.pet.crab{animation:none!important}.spk{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -228,6 +244,7 @@ td button{min-height:36px;font-size:13px;padding:0 12px}
     <div><small>手もちの ポヨ</small><b id="tCash">-</b></div>
     <div><small>はじめから</small><b id="tPl">-</b></div>
     <button class="kira" id="tKiraB" aria-label="キラキラ・わんこの へやを ひらく"><small>キラキラ ・ わんこの へや</small><b id="tKira">0 キラ</b></button>
+    <button class="kira" id="tQuizB" aria-label="クイズを ひらく"><small>まなぶ ・ クイズ</small><b id="tQuiz">クイズ</b></button>
   </div>
 </header>
 
@@ -770,6 +787,7 @@ function render(){
   $('tAll').textContent = fy(tot); $('tCash').textContent = fy(S.cash);
   $('tPl').className = cls(pl); $('tPl').textContent = (pl>=0?'+':'−') + fy(Math.abs(pl));
   $('tKira').textContent = fk(dog.kira);
+  $('tQuiz').textContent = `${dog.quiz.length} / ${QUIZ.length} もん`;
   // 注文フォーム
   const buy = S.side === 'buy', u = unit(), amt = Math.max(0, +$('am').value || 0);
   $('sBuy').classList.toggle('on', buy); $('sSell').classList.toggle('on', !buy);
@@ -996,6 +1014,7 @@ const LM = Object.fromEntries(LOOKS.map(l => [l.id, l])), IM = Object.fromEntrie
 const PRIZES = [...LOOKS.filter(l => !l.start).map(l => ({...l, k:'look'})), ...ITEMS.map(i => ({...i, k:'item'}))];
 
 const DOG_TIPS = [
+  '上の「クイズ」で、株の きほんや ろうそく足の 見かたを 学べるワン。はじめて せいかい すると キラキラが もらえるよ',
   'S&P500は、アメリカの 大きな会社 500社を まとめた 成績だワン',
   'ETFは、たくさんの 会社を ひとまとめに 買える しくみだワン',
   '円安に なると、ドルの ものは ポヨで 見ると 高く なるワン',
@@ -1026,7 +1045,8 @@ function dogLoad(){
   const wear = {};
   for (const [s, id] of Object.entries(d.wear || {})) if (IM[id]?.slot === s && items.includes(id)) wear[s] = id;
   return {name: String(d.name || '').slice(0, 10), quiet: !!d.quiet, kira: Math.max(0, Math.floor(+d.kira || 0)),
-    looks, items, look: looks.includes(d.look) ? d.look : LOOKS.find(l => l.start).id, wear};
+    looks, items, look: looks.includes(d.look) ? d.look : LOOKS.find(l => l.start).id, wear,
+    quiz: (Array.isArray(d.quiz) ? d.quiz : []).filter(x => typeof x === 'string')};   // はじめて せいかい した クイズ
 }
 let dog = dogLoad();
 let dogX = 16, dogNext = FIRST_SEC, dogShow = 0, dogMove = 3, dogAsked = false, dogLast = '', tradeTimes = [];
@@ -1254,7 +1274,9 @@ const capSvg = '<svg class="cap" viewBox="0 0 60 60" aria-hidden="true"><path d=
 function wOpen(view, res){
   wView = view; const box = $('wBody');
   const head = (t, sub) => `<button class="wx" data-w="close" aria-label="とじる">×</button><h2 id="wT">${t}</h2><p class="hint" style="margin:0">${sub}</p>`;
-  if (view === 'gacha'){
+  if (view === 'quiz'){
+    box.innerHTML = quizHTML(head);
+  } else if (view === 'gacha'){
     const can1 = dog.kira >= GACHA_COST, can10 = dog.kira >= GACHA_COST * 10;
     box.innerHTML = head('ガチャわんこの ガチャ', `1回 ${fk(GACHA_COST)}。★1 ${RATE[1]*100}% ・ ★2 ${RATE[2]*100}% ・ ★3 ${RATE[3]*100}%。10連は ★2いじょうが 1つ かならず 出ます。かぶったら ${fk(DUP_BACK)} もどります。`)
       + `<div class="wtop"><span class="wbig">${dogSvg(GDOG, {}, {gacha: true})}</span><div><small style="color:var(--sub)">もっている キラキラ</small><div style="font-size:24px;font-weight:900">${fk(dog.kira)}</div></div></div>`
@@ -1286,6 +1308,145 @@ function wOpen(view, res){
   if (first) (box.querySelector('[data-w=p1]:not([disabled])') || box.querySelector('.wx')).focus();
 }
 function wClose(){ $('wdlg').classList.remove('show'); wView = ''; roomStop(); }
+
+// --- クイズ: 株の きほん・ろうそく足の 見かた・有名な パターン ---
+// はじめて せいかい した 問題は dog.quiz に のこり、1問 QUIZ_KIRA キラ もらえる(2回目からは もらえない)。
+// 1回は QUIZ_ROUND 問。まだ せいかい していない 問題から 先に 出す。こたえの ならびは まいかい まぜる。
+const QUIZ_KIRA = 100, QUIZ_ROUND = 5;
+const QCATS = [
+  {id:'basic',   name:'株の きほん',         sub:'株・配当・注文の しかた・分散投資 など'},
+  {id:'read',    name:'ろうそく足の 見かた', sub:'ピンクと 水色・ヒゲ・4本の ねだん'},
+  {id:'pattern', name:'有名な パターン',     sub:'赤三兵・包み線・明けの明星・ダブルトップ など'}
+];
+// 図: c = ろうそく [はじめ, 高い, 安い, おわり] の ならび(mark で かこむ・gap で 窓・pt で ?の しるし・range で たての はば)
+//     l = 線グラフ([ねだん…] の ならび。2本なら 短い線と 長い線)
+// a は せいかいの 番号(0から)。ch に 図を 入れると えらぶ ものが 図に なる
+const QUIZ = [
+  // 株の きほん
+  {id:'b1', cat:'basic', q:'株(株式)を 買うと、どう なる?', ch:['その 会社の 持ち主(株主)の ひとりに なる', 'その 会社に お金を 貸した ことに なる', 'その 会社で はたらける', 'その 会社の 商品が ずっと ただに なる'], a:0, ex:'株は 会社の 持ち主の しるし。会社に お金を 貸すのは「債券(さいけん)」だよ。'},
+  {id:'b2', cat:'basic', q:'会社が もうけの 一部を 株主に くばる お金を 何と いう?', ch:['配当(はいとう)', '利息(りそく)', '手数料', '保証金'], a:0, ex:'配当は もうけの おすそわけ。配当を 出さない 会社も あるよ。'},
+  {id:'b3', cat:'basic', q:'株の ねだんは、おもに どうやって きまる?', ch:['買いたい 人と 売りたい 人の バランス', '会社が 毎朝 きめる', '国が きめる', '1年に 1回 きまる'], a:0, ex:'買いたい 人が 多いと 上がり、売りたい 人が 多いと 下がる。だから 毎日 かわるよ。'},
+  {id:'b4', cat:'basic', q:'「時価総額(じかそうがく)」は どれ?', ch:['株の ねだん × 株の 数(会社 ぜんたいの ねだん)', '1年の 売り上げ', 'はたらく 人の 数', '1年に くばった 配当の 合計'], a:0, ex:'時価総額が 大きいほど、市場で 大きな 会社と 見られて いるよ。'},
+  {id:'b5', cat:'basic', q:'ねだんを 決めずに「いまの ねだん」で すぐ 買う 注文は?', ch:['成行(なりゆき)注文', '指値(さしね)注文', '空売り(からうり)', '損切り'], a:0, ex:'このゲームの「いまの ねだん」が 成行だよ。'},
+  {id:'b6', cat:'basic', q:'「この ねだんに なったら 買う」と 決めて まつ 注文は?', ch:['指値(さしね)注文', '成行(なりゆき)注文', '信用取引', '積立(つみたて)'], a:0, ex:'このゲームの「ねだんを 決める」が 指値だよ。その ねだんに ならないと 成立しない。'},
+  {id:'b7', cat:'basic', q:'「分散投資(ぶんさん とうし)」の ねらいは?', ch:['いくつかに わけて、1つが 下がっても いたでを 小さく する', '1つに ぜんぶ 入れて、大きく もうける', '毎日 なんども 売り買いする', 'お金を 借りて 大きく 買う'], a:0, ex:'「たまごは ひとつの カゴに もるな」と いう ことばも あるよ。'},
+  {id:'b8', cat:'basic', q:'毎月 同じ 金額ずつ 買う やりかた(ドル・コスト平均法)の よい ところは?', ch:['高い ときは 少し、安い ときは 多く 買えて、買う ねだんが ならされる', 'かならず もうかる', 'いちばん 安い 日に 買える', '手数料が かからない'], a:0, ex:'「いつ 買うか」で なやみにくく なる やりかた。かならず もうかる わけでは ないよ。'},
+  {id:'b9', cat:'basic', q:'「インデックスファンド」は どんな もの?', ch:['S&P500 などの 指数と 同じ うごきを めざす', '1つの 会社だけに 投資する', 'ねだんが ぜったい 下がらない', '銀行の 預金と 同じ もの'], a:0, ex:'たくさんの 会社に まとめて 投資できるので、分散しやすいよ。'},
+  {id:'b10', cat:'basic', q:'ETF(上場投資信託)の とくちょうは?', ch:['取引所で 株と 同じように 売り買い できる', '1年に 1回しか 売れない', '国が 出す 借金の 証書', '会社の 社員しか 買えない'], a:0, ex:'このゲームの SPY・QQQ・GLD・債券の SHY なども ETF だよ。'},
+  {id:'b11', cat:'basic', q:'PER(株価収益率)は どう 計算する?', ch:['株の ねだん ÷ 1株あたりの 利益', '株の ねだん ÷ 1株あたりの 純資産', '1年の 配当 ÷ 株の ねだん', '売り上げ ÷ はたらく 人の 数'], a:0, ex:'利益の 何年ぶんの ねだんかの 目安。純資産で わるのは PBR、配当で わるのは 配当利回りだよ。'},
+  {id:'b12', cat:'basic', q:'株の ねだんが 1,000円、1年の 配当が 30円。配当利回りは?', ch:['3%', '30%', '0.3%', '33%'], a:0, ex:'30 ÷ 1,000 = 0.03 で 3%。'},
+  {id:'b13', cat:'basic', q:'「空売り(からうり)」は どんな とき もうかる?', ch:['ねだんが 下がった とき', 'ねだんが 上がった とき', 'ねだんが かわらない とき', '配当が 出た とき'], a:0, ex:'株を 借りて 先に 売り、安く なってから 買いもどす。上がると そんに なるよ。'},
+  {id:'b14', cat:'basic', q:'「損切り(そんぎり)」とは?', ch:['もっと 大きな そんに なる 前に 売って、そんを 決める', 'もうかった ぶんを 人に わける', '株を 2つに わける', '手数料を 安く する'], a:0, ex:'つらいけど、大きな そんを ふせぐ だいじな くふう。「見切り 千両」とも 言うよ。'},
+  {id:'b15', cat:'basic', q:'100ポヨを 年10%の 複利(ふくり)で 2年 ふやすと?', ch:['121ポヨ', '120ポヨ', '110ポヨ', '200ポヨ'], a:0, ex:'1年目で 110、2年目は 110の 10%が ついて 121。ふえた ぶんにも また つくのが 複利。'},
+  {id:'b16', cat:'basic', q:'「株式分割」で 1株が 2株に なると、ふつう どう なる?', ch:['1株の ねだんが 半分くらいに なり、会社の ねうちは かわらない', '会社の ねうちが 2倍に なる', '持っている お金が 2倍に なる', '株が なくなる'], a:0, ex:'ピザを 8つに 切っても 16に 切っても、ピザの 大きさは 同じ。'},
+  {id:'b17', cat:'basic', q:'世の中の 金利が 上がると、いま 持っている 債券の ねだんは ふつう?', ch:['下がる', '上がる', 'かわらない', '0に なる'], a:0, ex:'新しく 出る 債券の ほうが 利息が 多く なるので、前の 債券は 安く ならないと 売れにくい。長い 債券ほど 大きく うごくよ。'},
+  {id:'b18', cat:'basic', q:'「出来高(できだか)」は 何の 数?', ch:['その 日に 売り買い された 株の 数', '会社の 社員の 数', '株主の 数', '配当の 回数'], a:0, ex:'出来高が 多いと、それだけ 注目されて いる ことが 多いよ。'},
+  {id:'b19', cat:'basic', q:'アメリカの 株の 市場が ひらく 時間は、日本の 時間で だいたい いつ?(冬の あいだ)', ch:['夜 23:30 〜 朝 6:00', '朝 9:00 〜 夕方 15:00', 'お昼 12:00 〜 夜 18:00', '24時間 ずっと'], a:0, ex:'ニューヨークの 9:30〜16:00。夏時間の 間は 1時間 早く、22:30〜5:00 だよ。'},
+
+  // ろうそく足の 見かた
+  {id:'r1', cat:'read', fig:{c:[[40,70,30,62]]}, q:'このアプリで、ピンクの ろうそくは 何を あらわす?', ch:['おわりの ねだんが、はじめより 高い(陽線)', 'おわりの ねだんが、はじめより 安い(陰線)', 'ねだんが ずっと 同じ', 'その 時間は 取引が なかった'], a:0, ex:'上がった ろうそくを「陽線(ようせん)」と 言うよ。このアプリでは 上がり=ピンク、下がり=水色。'},
+  {id:'r2', cat:'read', fig:{c:[[62,70,30,40]]}, q:'このアプリで、水色の ろうそくは 何を あらわす?', ch:['おわりの ねだんが、はじめより 安い(陰線)', 'おわりの ねだんが、はじめより 高い(陽線)', 'ねだんが 2倍に なった', '市場が お休み'], a:0, ex:'下がった ろうそくを「陰線(いんせん)」と 言うよ。'},
+  {id:'r3', cat:'read', fig:{c:[[40,70,30,62]], pt:[0, 40]}, q:'ピンク(陽線)の からだの 下の はし(?)は 何の ねだん?', ch:['はじまりの ねだん(始値)', 'おわりの ねだん(終値)', 'いちばん 高い ねだん(高値)', 'いちばん 安い ねだん(安値)'], a:0, ex:'陽線は 下から 上に 上がったので、からだの 下が 始値、上が 終値。'},
+  {id:'r4', cat:'read', fig:{c:[[62,70,30,40]], pt:[0, 40]}, q:'水色(陰線)の からだの 下の はし(?)は 何の ねだん?', ch:['おわりの ねだん(終値)', 'はじまりの ねだん(始値)', 'いちばん 高い ねだん(高値)', 'いちばん 安い ねだん(安値)'], a:0, ex:'陰線は 上から 下に 下がったので、からだの 上が 始値、下が 終値。陽線と さかさま。'},
+  {id:'r5', cat:'read', fig:{c:[[40,70,30,62]], pt:[0, 70]}, q:'上に のびた 線(上ヒゲ)の 先(?)は 何の ねだん?', ch:['その 時間で いちばん 高い ねだん(高値)', 'その 時間で いちばん 安い ねだん(安値)', 'はじまりの ねだん', 'きのうの ねだん'], a:0, ex:'ヒゲの 先は「そこまで 行った」しるし。上ヒゲの 先が 高値、下ヒゲの 先が 安値。'},
+  {id:'r6', cat:'read', fig:{c:[[40,70,30,62]], pt:[0, 30]}, q:'下に のびた 線(下ヒゲ)の 先(?)は 何の ねだん?', ch:['その 時間で いちばん 安い ねだん(安値)', 'その 時間で いちばん 高い ねだん(高値)', 'おわりの ねだん', 'あしたの ねだん'], a:0, ex:'一度は そこまで 下がった、と いう しるしだよ。'},
+  {id:'r7', cat:'read', q:'ろうそく 1本で わかる 4つの ねだん(4本値)の 組み合わせは?', ch:['始値・高値・安値・終値', '始値・終値・平均・出来高', '高値・安値・配当・利回り', 'きのう・きょう・あした・あさって'], a:0, ex:'はじめ・いちばん 高い・いちばん 安い・おわり の 4つ。線の グラフ だと おわりの ねだんしか わからないよ。'},
+  {id:'r8', cat:'read', fig:{c:[[40,90,36,46]]}, q:'上ヒゲが とても 長い ろうそく。どんな ことが あった?', ch:['一度 大きく 上がったが、売られて おしもどされた', 'ずっと 上がりつづけた', '一度も 上がらなかった', '取引が なかった'], a:0, ex:'上の ほうで 売りたい 人が 多かった、と 読めるよ。'},
+  {id:'r9', cat:'read', fig:{c:[[60,64,10,56]]}, q:'下ヒゲが とても 長い ろうそく。どんな ことが あった?', ch:['一度 大きく 下がったが、買われて もどった', 'ずっと 下がりつづけた', '一度も 下がらなかった', '会社が 配当を 出した'], a:0, ex:'下の ほうで 買いたい 人が 多かった、と 読めるよ。'},
+  {id:'r10', cat:'read', fig:{c:[[20,82,18,80]]}, q:'からだが とても 長い ピンクの ろうそく(大陽線)は?', ch:['その 時間、買う 力が とても 強かった', 'その 時間、売る 力が とても 強かった', 'ねだんが ほとんど うごかなかった', 'その 時間は お休み だった'], a:0, ex:'はじめから おわりまで 大きく 上がった しるし。'},
+  {id:'r11', cat:'read', fig:{c:[[50,72,28,50]]}, q:'からだが 線の ように うすい ろうそく(十字線・同時線)は?', ch:['はじめと おわりが ほぼ 同じで、買いと 売りが つりあって まよっている', '大きく 上がった', '大きく 下がった', 'データが こわれている'], a:0, ex:'上がる 力と 下がる 力が ひきわけ。ながれが かわる 前に 出る ことも あると 言われるよ。'},
+  {id:'r12', cat:'read', fig:{c:[[20,80,20,80]]}, q:'ヒゲが なく、からだだけの ピンクの ろうそく(陽の 丸坊主)は?', ch:['いちばん 安い ところで はじまり、いちばん 高い ところで おわった', 'いちばん 高い ところで はじまった', 'ねだんが うごかなかった', '取引が 1回だけ だった'], a:0, ex:'ずっと 買う 力が 強かった、と 読めるよ。'},
+  {id:'r13', cat:'read', q:'「日足(ひあし)」の ろうそく 1本は 何の 時間の うごき?', ch:['1日', '1時間', '1週間', '1年'], a:0, ex:'1時間なら「1時間足」、1週間なら「週足」。このアプリでも チャートの 上で えらべるよ。'},
+  {id:'r14', cat:'read', q:'はじめ 100、いちばん 高い 130、いちばん 安い 90、おわり 120。どの ろうそく?', figs:true, range:[85, 135],
+    ch:[[[100,130,90,120]], [[120,130,90,100]], [[100,120,90,120]], [[90,130,90,130]]], a:0, ex:'おわり(120)が はじめ(100)より 高いので ピンク。からだは 100〜120、上ヒゲの 先が 130、下ヒゲの 先が 90。'},
+  {id:'r15', cat:'read', q:'ろうそく足は どこで 生まれたと 言われている?', ch:['日本(江戸時代の 米の 取引)', 'アメリカ(ニューヨーク)', 'イギリス(ロンドン)', '古代 エジプト'], a:0, ex:'江戸時代の 大阪・堂島の 米相場で 使われたのが はじまりと 言われ、いまは 世界中で 使われて いるよ。'},
+
+  // 有名な パターン
+  {id:'p1', cat:'pattern', fig:{c:[[40,42,30,32],[33,35,24,26],[27,40,25,38],[36,52,34,50],[48,64,46,62]], mark:[2,4]}, q:'陽線が 3本 つづけて 少しずつ 上がる 形を 何と いう?', ch:['赤三兵(あかさんぺい)', '三羽烏(さんばがらす)', 'はらみ線', '宵の明星(よいのみょうじょう)'], a:0, ex:'買う 力が つよく、上がる いきおいの しるし と 言われるよ。'},
+  {id:'p2', cat:'pattern', fig:{c:[[60,70,58,68],[66,76,64,74],[73,75,58,60],[62,64,46,48],[50,52,34,36]], mark:[2,4]}, q:'陰線が 3本 つづけて 下がる この 形は、ふつう 何の しるし と 言われる?', ch:['下がる いきおいが つよい(三羽烏)', '上がる いきおいが つよい', 'ねだんが うごかなく なる', '配当が ふえる'], a:0, ex:'三羽烏(さんばがらす)・黒三兵(くろさんぺい)と 言われ、売る 力が つよい しるし と されるよ。'},
+  {id:'p3', cat:'pattern', fig:{c:[[70,72,58,60],[60,62,48,50],[50,52,40,42],[40,64,38,62]], mark:[2,3]}, q:'前の ろうそくを まるごと つつむ 大きな ろうそく。この 形は?', ch:['包み線(つつみせん・抱き線)', 'はらみ線', '十字線', '窓(まど)'], a:0, ex:'下がった あとに 大きな 陽線が 前の 陰線を つつむと、上がる ほうに かわる しるし と 言われるよ。'},
+  {id:'p4', cat:'pattern', fig:{c:[[70,72,58,60],[62,64,30,32],[40,46,36,44]], mark:[1,2]}, q:'大きな ろうそくの 中に、つぎの 小さな ろうそくが おさまる 形は?', ch:['はらみ線', '包み線', '赤三兵', '窓'], a:0, ex:'おなかの 中に 子どもが いる ように 見えるから「はらみ」。いきおいが 弱まった しるし と 言われるよ。'},
+  {id:'p5', cat:'pattern', fig:{c:[[80,82,68,70],[70,72,58,60],[60,62,50,52],[52,56,20,54]], mark:[3,3]}, q:'下がりつづけた あとに、とても 長い 下ヒゲの ろうそく(たくり線)。何の しるし と 言われる?', ch:['そこを うって、上がる ほうに かわるかも', 'もっと 大きく 下がる', '会社が なくなる', '取引が お休みに なる'], a:0, ex:'下で 買う 人が たくさん いた しるし。「たくり線」と 言うよ。'},
+  {id:'p6', cat:'pattern', fig:{c:[[20,32,18,30],[30,42,28,40],[40,52,38,50],[50,84,48,53]], mark:[3,3]}, q:'上がりつづけた あと、高い ところで 上ヒゲの とても 長い ろうそく。何の しるし と 言われる?', ch:['上がる いきおいが 弱まって きたかも', 'これから もっと 強く 上がる', 'かならず 2倍に なる', '何の いみも ない'], a:0, ex:'上で 売りたい 人が 多かった しるし。ここから 下がる ことも ある と 言われるよ。'},
+  {id:'p7', cat:'pattern', fig:{c:[[80,82,68,70],[70,72,40,42],[36,40,30,34],[40,70,38,68]], mark:[1,3]}, q:'大きな 陰線 → 小さな ろうそく(星) → 大きな 陽線。この 形は?', ch:['明けの明星(あけのみょうじょう)', '宵の明星(よいのみょうじょう)', '三羽烏', 'ダブルトップ'], a:0, ex:'夜明けの 星の ように、下がる ながれから 上がる ながれに かわる しるし と 言われるよ。'},
+  {id:'p8', cat:'pattern', fig:{c:[[20,32,18,30],[30,60,28,58],[64,70,62,66],[60,62,30,32]], mark:[1,3]}, q:'大きな 陽線 → 小さな ろうそく(星) → 大きな 陰線。この 形は?', ch:['宵の明星(よいのみょうじょう)', '明けの明星(あけのみょうじょう)', '赤三兵', 'たくり線'], a:0, ex:'夕方の 星の ように、上がる ながれから 下がる ながれに かわる しるし と 言われるよ。'},
+  {id:'p9', cat:'pattern', fig:{c:[[30,42,28,40],[40,50,38,48],[60,72,58,70],[70,80,66,78]], gap:1}, q:'ろうそくと ろうそくの 間に できた すきま(色の ついた ところ)を 何と いう?', ch:['窓(まど)', 'ヒゲ', 'からだ', '十字線'], a:0, ex:'ねだんが とんだ ところ。「窓は 埋める」と 言って、あとで すきまを うめる ように もどる ことが 多い と 言われるよ。'},
+  {id:'p10', cat:'pattern', fig:{l:[[20,40,62,50,40,52,63,48,30,18]]}, q:'2回 同じくらいの 高さで 上がれずに おしもどされた「M」の 形は?', ch:['ダブルトップ(二点天井)', 'ダブルボトム(二点底)', 'ゴールデンクロス', '赤三兵'], a:0, ex:'2回 ためしても こえられなかった 天井。下がる ほうに かわる しるし と 言われるよ。'},
+  {id:'p11', cat:'pattern', fig:{l:[[80,60,38,50,60,48,37,52,70,82]]}, q:'2回 同じくらいの 安さで 下げ止まった「W」の 形は、何の しるし と 言われる?', ch:['上がる ほうに かわる(ダブルボトム)', 'もっと 下がる(ダブルトップ)', 'ねだんが 止まる', '会社が 合併する'], a:0, ex:'2回 下で ささえられた 底。上がる ほうに かわる しるし と 言われるよ。'},
+  {id:'p12', cat:'pattern', fig:{l:[[20,40,30,48,70,46,32,42,26,12]]}, q:'まんなかが いちばん 高い 3つの 山。この 形は?', ch:['三尊(さんぞん・ヘッド アンド ショルダー)', '逆三尊', 'ダブルボトム', '包み線'], a:0, ex:'仏像が 3つ ならんだ 形、または 頭と 両かたに 見えるから。上がる ながれの おわりに 出やすい と 言われるよ。'},
+  {id:'p13', cat:'pattern', fig:{l:[[80,60,70,52,30,54,68,58,74,88]]}, q:'まんなかが いちばん 低い 3つの 谷(逆三尊)は、何の しるし と 言われる?', ch:['上がる ほうに かわる', 'もっと 下がる', 'ねだんが 止まる', '何も おきない'], a:0, ex:'三尊を さかさまに した 形。下がる ながれの おわりに 出やすい と 言われるよ。'},
+  {id:'p14', cat:'pattern', fig:{l:[[44,42,41,42,45,50,56,62,68,74], [56,55,54,53,53,53,53,54,55,56]], cross:true}, q:'短い 期間の 平均の 線(ピンク)が、長い 期間の 線(点線)を 下から 上に ぬいた。これを 何と いう?', ch:['ゴールデンクロス', 'デッドクロス', 'ダブルトップ', '窓'], a:0, ex:'「移動平均線(いどう へいきんせん)」の 組み合わせ。上がる ほうに かわる しるし と 言われるよ。'},
+  {id:'p15', cat:'pattern', fig:{l:[[56,58,60,61,60,56,50,44,38,32], [44,46,48,50,51,52,52,52,51,50]], cross:true}, q:'短い 期間の 平均の 線(ピンク)が、長い 期間の 線(点線)を 上から 下に ぬいた。これを 何と いう?', ch:['デッドクロス', 'ゴールデンクロス', 'ダブルボトム', 'たくり線'], a:0, ex:'下がる ほうに かわる しるし と 言われるよ。'},
+  {id:'p16', cat:'pattern', q:'有名な パターンが 出たら、ねだんは かならず その とおりに うごく?', ch:['いいえ。そう なりやすい と 言われる だけで、はずれる ことも 多い', 'はい。かならず その とおりに なる', 'はい。プロが 決めて いるから', 'パターンは 何の 役にも 立たない'], a:0, ex:'パターンは「みんなが 気に している 形」。たすけに なるけど、ぜったいでは ないよ。いくつかの ことを あわせて 考えよう。'}
+];
+const QM = Object.fromEntries(QUIZ.map(x => [x.id, x]));
+let qz = null;   // {cat, list:[{id, order:[…]}], i, pick, ok, got}
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function qzStart(cat){
+  const all = QUIZ.filter(x => x.cat === cat), yet = shuffle(all.filter(x => !dog.quiz.includes(x.id))), done = shuffle(all.filter(x => dog.quiz.includes(x.id)));
+  qz = {cat, list: [...yet, ...done].slice(0, QUIZ_ROUND).map(x => ({id: x.id, order: shuffle(x.ch.map((c, i) => i))})), i: 0, pick: -1, ok: 0, got: 0};
+  wOpen('quiz');
+}
+function qzAnswer(k){
+  if (!qz || qz.pick >= 0) return;
+  const it = qz.list[qz.i], x = QM[it.id]; qz.pick = k;
+  if (k === x.a){
+    qz.ok++;
+    if (!dog.quiz.includes(x.id)){ dog.quiz.push(x.id); dog.kira += QUIZ_KIRA; qz.got += QUIZ_KIRA; it.first = true; dogSave(); dogDraw(); render(); }
+  }
+  wOpen('quiz');
+}
+// 図を かく(色は このアプリと 同じ: 上がり ピンク・下がり 水色)
+function qCandles(cs, o = {}){
+  const n = cs.length, W = Math.max(60, n * 26 + 20), H = 120;
+  const lo = o.range ? o.range[0] : Math.min(...cs.map(c => c[2])), hi = o.range ? o.range[1] : Math.max(...cs.map(c => c[1]));
+  const y = v => 10 + (hi - v) / ((hi - lo) || 1) * (H - 20), x = i => (W - n * 26) / 2 + i * 26 + 13;
+  let s = '';
+  if (o.mark){ const [a, b] = o.mark; s += `<rect x="${x(a) - 12}" y="4" width="${x(b) - x(a) + 24}" height="${H - 8}" rx="8" style="fill:var(--acc);opacity:.35"/>`; }
+  if (o.gap != null){ const i = o.gap, top = cs[i + 1][2], bot = cs[i][1]; s += `<rect x="${x(i) - 9}" y="${y(top)}" width="${x(i + 1) - x(i) + 18}" height="${y(bot) - y(top)}" style="fill:var(--acc);opacity:.7"/>`; }
+  cs.forEach(([op, h, l, c], i) => {
+    const col = c > op ? 'var(--up)' : c < op ? 'var(--dn)' : 'var(--ink)', t = Math.min(y(op), y(c)), bh = Math.max(2, Math.abs(y(op) - y(c)));
+    s += `<line x1="${x(i)}" x2="${x(i)}" y1="${y(h)}" y2="${y(l)}" style="stroke:${col}" stroke-width="2"/><rect x="${x(i) - 7}" y="${t}" width="14" height="${bh}" rx="2" style="fill:${col}"/>`;
+  });
+  if (o.pt){ const [i, v] = o.pt; s += `<line x1="${x(i) + 10}" x2="${x(i) + 26}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--ink)" stroke-width="2"/><circle cx="${x(i) + 36}" cy="${y(v)}" r="10" style="fill:var(--acc)"/><text x="${x(i) + 36}" y="${y(v) + 5}" text-anchor="middle" font-size="14" font-weight="900" style="fill:var(--ink)">?</text>`; }
+  return `<svg class="qfig" viewBox="0 0 ${o.pt ? W + 50 : W} ${H}" style="width:${Math.min(o.small ? 100 : 320, (o.pt ? W + 50 : W) * 1.4)}px" aria-hidden="true">${s}</svg>`;
+}
+function qLines(ls, o = {}){
+  const W = 260, H = 120, n = ls[0].length, all = ls.flat(), lo = Math.min(...all), hi = Math.max(...all);
+  const y = v => 12 + (hi - v) / ((hi - lo) || 1) * (H - 24), x = i => 14 + i * (W - 28) / (n - 1);
+  let s = '';
+  ls.forEach((l, k) => { s += `<polyline points="${l.map((v, i) => `${x(i)},${y(v)}`).join(' ')}" fill="none" stroke-width="${k ? 2.5 : 3.5}" stroke-linejoin="round" stroke-linecap="round" style="stroke:${k ? 'var(--sub)' : ls.length > 1 ? 'var(--up)' : 'var(--ink)'}" ${k ? 'stroke-dasharray="6 5"' : ''}/>`; });
+  if (o.cross && ls.length > 1){
+    const [a, b] = ls;
+    for (let i = 1; i < n; i++){ const d0 = a[i - 1] - b[i - 1], d1 = a[i] - b[i]; if (d0 * d1 < 0){ const t = d0 / (d0 - d1), cx = x(i - 1) + t * (x(i) - x(i - 1)), cy = y(a[i - 1] + t * (a[i] - a[i - 1])); s += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke-width="3" style="stroke:var(--acc)"/>`; break; } }
+  }
+  return `<svg class="qfig" viewBox="0 0 ${W} ${H}" style="width:300px" aria-hidden="true">${s}</svg>`;
+}
+const qFig = f => !f ? '' : f.l ? qLines(f.l, f) : qCandles(f.c, f);
+function quizHTML(head){
+  if (!qz){
+    return head('クイズ', `株の きほんや ろうそく足の 見かたを クイズで 学ぼう。1回 ${QUIZ_ROUND}問。はじめて せいかい した 問題は 1問 ${fk(QUIZ_KIRA)} もらえます(まだ せいかい していない 問題から 出ます)。`)
+      + `<div class="wtop"><div><small style="color:var(--sub)">せいかい した 問題</small><div style="font-size:22px;font-weight:900">${dog.quiz.length} / ${QUIZ.length}</div></div><div><small style="color:var(--sub)">もっている キラキラ</small><div style="font-size:22px;font-weight:900">${fk(dog.kira)}</div></div></div>`
+      + `<div class="qcat">${QCATS.map(c => { const all = QUIZ.filter(x => x.cat === c.id), got = all.filter(x => dog.quiz.includes(x.id)).length;
+          return `<button data-w="qcat:${c.id}"><span><b>${c.name}</b><small>${c.sub}</small></span><span class="qn">${got === all.length ? '★ ' : ''}${got} / ${all.length}</span></button>`; }).join('')}</div>`
+      + '<p class="hint">ろうそく足の 色は このアプリと 同じ(上がり=ピンク、下がり=水色)。パターンは「そう なりやすい と 言われる」もので、かならず その とおりに なる わけでは ありません。</p>';
+  }
+  const cat = QCATS.find(c => c.id === qz.cat);
+  if (qz.i >= qz.list.length){
+    return head(`${cat.name} おわり!`, qz.ok === qz.list.length ? 'ぜんもん せいかい! すごい!' : 'おつかれさま。まちがえた 問題は また 出るよ。')
+      + `<div class="qres"><b>${qz.list.length}問中 ${qz.ok}問 せいかい</b><p>${qz.got ? `はじめての せいかいで +${fk(qz.got)}` : 'この 回で もらえた キラキラは ありません(はじめて せいかい した ときだけ もらえます)'}</p></div>`
+      + `<div class="wbtn"><button data-w="qcat:${qz.cat}">もう 1回</button><button data-w="qmenu" style="background:var(--line);color:var(--ink)">ほかの クイズ</button></div>`;
+  }
+  const it = qz.list[qz.i], x = QM[it.id], done = qz.pick >= 0;
+  const btn = k => { const cls = !done ? '' : k === x.a ? 'ok' : k === qz.pick ? 'ng' : '';
+    return `<button data-w="qa:${k}" class="${cls}" ${done ? 'disabled' : ''}>${x.figs ? qCandles(x.ch[k], {range: x.range, small: true}) : x.ch[k]}</button>`; };
+  return head(cat.name, '')
+    + `<div class="qtop"><span>${qz.i + 1} / ${qz.list.length}</span><span>${dog.quiz.includes(x.id) && !it.first ? 'せいかい ずみ' : `はじめて せいかい で +${fk(QUIZ_KIRA)}`}</span></div>`
+    + qFig(x.fig) + `<p class="qq">${x.q}</p>`
+    + `<div class="qch ${x.figs ? 'figs' : ''}">${it.order.map(btn).join('')}</div>`
+    + (done ? `<div class="qres" role="status"><b>${qz.pick === x.a ? `せいかい!${it.first ? ` +${fk(QUIZ_KIRA)}` : ''}` : 'ざんねん…'}</b><p>${qz.pick === x.a ? '' : `こたえは「${x.figs ? 'みどりの わくの 図' : x.ch[x.a]}」。`}${x.ex}</p></div>`
+      + `<div class="wbtn"><button data-w="qnext">${qz.i + 1 < qz.list.length ? 'つぎの 問題' : 'けっかを 見る'}</button></div>` : '');
+}
 
 // --- とうしの かみさま: ときどき 雲に のって あらわれ、投資の 格言を 言う ---
 // 見た目は バフェット 風の かみさま。本人を なのらず、格言には 言った人の 名前を そえる。
@@ -1538,6 +1699,7 @@ function dogInit(){
     if (k === 'bye') gLeave();
   });
   $('tKiraB').onclick = () => wOpen('room');
+  $('tQuizB').onclick = () => { qz = null; wOpen('quiz'); };
   $('sdog').onclick = () => { if (sHere) sQuote(); };
   $('sdogB').addEventListener('click', e => {
     const k = e.target.closest('[data-s]')?.dataset.s;
@@ -1553,6 +1715,10 @@ function dogInit(){
     if (k === 'p10') return pull(10);
     if (k === 'room') return wOpen('room');
     if (k === 'gacha') return wOpen('gacha');
+    if (k?.startsWith('qcat:')) return qzStart(k.slice(5));
+    if (k?.startsWith('qa:')) return qzAnswer(+k.slice(3));
+    if (k === 'qnext'){ qz.i++; qz.pick = -1; wOpen('quiz'); $('wBody').querySelector('.qch button, .wbtn button')?.focus(); $('wdlg').querySelector('.wcard').scrollTop = 0; return; }
+    if (k === 'qmenu'){ qz = null; return wOpen('quiz'); }
     if (t.dataset.look){ dog.look = t.dataset.look; }
     if (t.dataset.item){ const it = IM[t.dataset.item]; if (dog.wear[it.slot] === it.id) delete dog.wear[it.slot]; else dog.wear[it.slot] = it.id; }
     dogSave(); dogDraw(); wOpen('room');
